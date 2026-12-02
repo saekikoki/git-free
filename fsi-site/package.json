@@ -13,6 +13,7 @@
     "build:aws": "vite build --mode aws",
     "build:lite": "vite build --mode lite && vite build --mode lite --ssr src/editions/lite/entry-server.jsx --outDir .ssr-lite && node scripts/lite/prerender.mjs",
     "check:lite": "node scripts/lite/check.mjs",
+    "images:lite": "node scripts/lite/optimize-images.mjs",
     "deploy:lite": "bash infra/scripts/deploy-lite.sh",
     "deploy:lite:cdn": "bash infra/scripts/deploy-lite-cdn.sh",
     "deploy:lite:cfn": "bash infra/cloudformation/deploy.sh",

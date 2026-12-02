@@ -25,7 +25,13 @@ on:
       - "vite.config.js"
       - ".env.lite"
       - "infra/scripts/deploy-lite*.sh"
+      - "infra/scripts/lib/**"
       - "infra/lib/lite-cdn-stack.ts"
+  # 毎朝 6:00（日本時間）にビルドし直して公開する。
+  # 予約公開の記事（date が未来の日付）と、期間限定のお知らせ（announcements.js）を、その日になったら表示するため。
+  # 時刻は UTC で書く（21:00 UTC = 翌 6:00 JST）。止めたい場合は、この schedule の2行を消す。
+  schedule:
+    - cron: "0 21 * * *"
   workflow_dispatch:
 
 permissions:

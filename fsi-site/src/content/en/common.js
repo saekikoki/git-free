@@ -21,6 +21,39 @@ export default {
     themeToLight: "Switch to light mode",
     langSwitch: "JP",
     langSwitchLabel: "JP (日本語のページへ / Japanese page)",
+    fontSizeNames: ["Normal", "Large", "Extra large"],
+    fontSizeLabel: (name) => `Text size: ${name} (press to change)`,
+  },
+
+  mail: {
+    to: "To",
+    subject: "Subject",
+    body: "Message",
+    open: "Open in email app",
+    copyBody: "Copy message",
+    copyTo: "Copy address",
+    copied: "Copied",
+    note: "If your email app does not open, copy the address and message and paste them into your email service (such as Gmail).",
+  },
+
+  mobileCta: {
+    label: "Contact shortcuts",
+    call: "Call",
+    callNote: "24h emergency",
+    estimate: "Estimate",
+    contact: "Email",
+  },
+
+  banner: {
+    label: "Notice",
+    close: "Close this notice",
+  },
+
+  offline: {
+    title: "You are offline",
+    text: "Please check your connection and try again.\nPages you have opened before may still be available offline.",
+    retry: "Reload",
+    toTop: "Home",
   },
 
   footer: {

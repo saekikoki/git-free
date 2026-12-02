@@ -43,6 +43,28 @@ export const PAGE_PATHS = [
   { path: "/privacy", file: "src/features/legal/PrivacyPage.jsx", content: ["legal"] },
   { path: "/terms", file: "src/features/legal/TermsPage.jsx", content: ["legal"] },
   { path: "/sitemap", file: "src/features/legal/SitemapPage.jsx", content: ["legal"] },
+
+  // ---- お客様向けツール（FEATURES.tools）----
+  { path: "/estimate", file: "src/features/tools/EstimatePage.jsx", content: ["tools", "services"], feature: "tools" },
+  { path: "/diagnosis", file: "src/features/tools/DiagnosisPage.jsx", content: ["tools", "services"], feature: "tools" },
+  { path: "/downloads", file: "src/features/tools/DownloadsPage.jsx", content: ["tools"], feature: "tools" },
+  { path: "/brochure", file: "src/features/tools/BrochurePage.jsx", content: ["tools", "services", "areas"], feature: "tools" },
+
+  // ---- 対応エリア・用語集・認定（FEATURES.areas / glossary / credentials）----
+  { path: "/areas", file: "src/features/areas/AreasPage.jsx", content: ["areas"], feature: "areas" },
+  { path: "/areas/:slug", file: "src/features/areas/AreaDetailPage.jsx", items: "areas", content: ["areas", "services", "cases"], feature: "areas" },
+  { path: "/glossary", file: "src/features/glossary/GlossaryPage.jsx", content: ["glossary"], feature: "glossary" },
+  { path: "/glossary/:slug", file: "src/features/glossary/GlossaryTermPage.jsx", items: "glossary", content: ["glossary", "services"], feature: "glossary" },
+  { path: "/company/credentials", file: "src/features/company/CredentialsPage.jsx", content: ["credentials", "company"], feature: "credentials" },
+
+  // ---- 採用向けツール（FEATURES.careerTools）----
+  { path: "/recruit/salary", file: "src/features/careers/SalaryPage.jsx", content: ["careers", "recruit"], feature: "careerTools" },
+  { path: "/recruit/apply", file: "src/features/careers/ApplyPage.jsx", content: ["careers", "recruit", "areas"], feature: "careerTools" },
+  { path: "/recruit/diagnosis", file: "src/features/careers/WorkStylePage.jsx", content: ["careers", "recruit"], feature: "careerTools" },
+  { path: "/recruit/qualifications", file: "src/features/careers/QualificationsPage.jsx", content: ["careers", "recruit"], feature: "careerTools" },
+
+  // 通信できないときに表示するページ（PWA。検索エンジン・sitemap.xml には載せない）
+  { path: "/offline", file: "src/features/errors/OfflinePage.jsx", content: [], sitemap: false, feature: "pwa" },
 ];
 
 /** 日本語版のパスを英語版のパスにする */

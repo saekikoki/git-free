@@ -20,6 +20,10 @@
 @import "./search.css";
 @import "./services.css";
 @import "./cases.css";
+@import "./tools.css";
+@import "./areas.css";
+@import "./control-center.css";
+@import "./site-ui.css";
 @import "./motion.css";
 @import "./a11y.css";
 /* 以下の2つは上書き用なので、必ず最後に読み込む */

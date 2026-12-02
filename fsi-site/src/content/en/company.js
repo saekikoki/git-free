@@ -38,6 +38,7 @@ export default {
   profile: {
     eyebrow: "CORPORATE PROFILE",
     title: "Corporate Profile",
+    credentialsLink: "Certifications, qualified staff and insurance",
     rows: [
       { label: "Company name", value: P.legalName.en },
       { label: "Head office", value: formatAddress(P, "en") },

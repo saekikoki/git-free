@@ -1,7 +1,7 @@
 /**
  * HeaderTools.jsx - 廉価版のヘッダー右端の部品
  *
- *   🔍 サイト内検索へ / 🌙 ダークモード切り替え / EN・JP 言語切り替え
+ *   🔍 サイト内検索へ / Aa 文字サイズ切り替え / 🌙 ダークモード切り替え / EN・JP 言語切り替え
  *
  * ※ config.js から読み込まれるので、このファイルからは config.js を読み込まないこと
  *   （お互いに読み込み合うと動かなくなる）。
@@ -60,6 +60,44 @@ function ThemeToggle({ t }) {
   );
 }
 
+// 文字サイズ（index.html の先頭のスクリプトが、表示前に <html data-font> を設定している）
+const FONT_KEY = "fsi-font";
+const FONT_SIZES = ["m", "l", "xl"]; // 標準 / 大 / 特大（大きさは src/styles/site-ui.css）
+
+function currentFont() {
+  const f = document.documentElement.dataset.font;
+  return FONT_SIZES.includes(f) ? f : "m";
+}
+
+/** 文字サイズの切り替え（押すたびに 標準 → 大 → 特大 → 標準） */
+function FontSizeToggle({ t }) {
+  const hydrated = useHydrated();
+  const [size, setSize] = useState(null);
+  const shown = size || (hydrated ? currentFont() : "m");
+  const index = FONT_SIZES.indexOf(shown);
+  const name = t.fontSizeNames[index];
+
+  const toggle = () => {
+    const next = FONT_SIZES[(index + 1) % FONT_SIZES.length];
+    if (next === "m") delete document.documentElement.dataset.font;
+    else document.documentElement.dataset.font = next;
+    try { localStorage.setItem(FONT_KEY, next); } catch { /* 保存できなくても切り替えは行う */ }
+    setSize(next);
+  };
+
+  return (
+    <button
+      type="button"
+      className={`header-tool header-tool-font is-${shown}`}
+      onClick={toggle}
+      aria-label={t.fontSizeLabel(name)}
+      title={t.fontSizeLabel(name)}
+    >
+      <span aria-hidden="true">A<small>A</small></span>
+    </button>
+  );
+}
+
 export default function HeaderTools({ onNavigate }) {
   const { pathname, search } = useLocation();
   const lang = langFromPath(pathname);
@@ -91,6 +129,7 @@ export default function HeaderTools({ onNavigate }) {
           <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
       </Link>
+      <FontSizeToggle t={t} />
       <ThemeToggle t={t} />
       <Link
         to={otherPath}

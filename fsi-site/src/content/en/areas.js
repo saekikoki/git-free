@@ -1,0 +1,125 @@
+/**
+ * 対応エリアの文言（英語）。キー・slug・pref は ../ja/areas.js とそろえること。
+ */
+import P from "../company-profile";
+
+export default {
+  eyebrow: "SERVICE AREAS",
+  title: "Service Areas",
+  description: `${P.siteName} service areas: facility security, patrol, traffic control and crowd control mainly in Tokyo, Kanagawa, Saitama and Chiba.`,
+  lead: "We provide security services mainly in Tokyo, Kanagawa, Saitama and Chiba.",
+  mapTitle: "Map of service areas",
+  mapHint: "Select a colored prefecture to open its area page.",
+  legend: {
+    page: "Service area",
+    partial: "Available on request",
+    none: "Not covered",
+  },
+  listTitle: "Browse by area",
+  partial: [8, 9, 10, 19],
+  partialTitle: "Available on request",
+  partialText: "We cover Ibaraki, Tochigi, Gunma and Yamanashi depending on the location and type of work. Please feel free to ask.",
+  more: "View area details",
+
+  labels: {
+    office: "Responsible office",
+    cities: "Main areas covered",
+    services: "Available services",
+    response: "Emergency response",
+    features: "About this area",
+    cases: "Our work in this area",
+    faq: "FAQ",
+    others: "Other service areas",
+    ctaTitle: (name) => `Contact us about security in ${name}`,
+    ctaText: "Site visits and quotes are free of charge.",
+    ctaEstimate: "Estimate the cost",
+    ctaContact: "Contact us",
+  },
+
+  items: [
+    {
+      slug: "tokyo",
+      pref: 13,
+      name: "Tokyo",
+      title: "Security Services in Tokyo",
+      summary: "Home to our head office and control center. We cover office buildings and commercial facilities in the 23 wards and construction sites in the Tama area.",
+      lead: "In Tokyo, home to our head office and 24-hour control center, we provide all of our services, from on-site security for office buildings and commercial facilities to large exhibitions and traffic control at redevelopment sites.",
+      office: { name: "Head office & control center", address: "Chiyoda-ku, Tokyo (sample)" },
+      cities: ["Chiyoda, Chuo and Minato", "Shinjuku, Shibuya and Shinagawa", "Koto, Sumida and Taito", "Other wards of central Tokyo", "Tama area, including Hachioji, Tachikawa and Machida"],
+      services: ["facility-security", "patrol-security", "safety-security", "traffic-security", "crowd-security", "parking-security"],
+      response: "Our control center in Chiyoda dispatches the nearest patrol guard. Within the 23 wards, arrival takes about 30 minutes (sample).",
+      features: [
+        "Central Tokyo is packed with office buildings and commercial facilities, so most requests are for on-site security and control-room operations in busy buildings. We follow each tenant's access rules.",
+        "For large exhibitions and international conferences, we combine bag checks and crowd control in one plan. In areas under redevelopment, we review traffic control staffing as construction progresses.",
+      ],
+      cases: ["commercial-complex-facility", "exhibition-bag-check"],
+      faq: [
+        { q: "Do you cover the Tama area?", a: "Yes. We cover the whole Tama area, including Hachioji, Tachikawa and Machida." },
+        { q: "Can I request one-day security in the 23 wards?", a: "Yes. We accept one-day requests for events and construction. Please contact us as soon as the date is set." },
+      ],
+    },
+    {
+      slug: "kanagawa",
+      pref: 14,
+      name: "Kanagawa",
+      title: "Security Services in Kanagawa",
+      summary: "Served by our Yokohama office: patrols of port-area warehouses and crowd control for summer events in Shonan.",
+      lead: "In Kanagawa, served by our Yokohama office, we often handle patrols of logistics warehouses in the port area, traffic control for works on major roads and crowd control for summer events in Shonan.",
+      office: { name: "Yokohama office", address: "Nishi-ku, Yokohama, Kanagawa (sample)" },
+      cities: ["Yokohama", "Kawasaki", "Sagamihara", "Fujisawa, Chigasaki and Kamakura", "Yokosuka, Atsugi and more"],
+      services: ["facility-security", "patrol-security", "safety-security", "traffic-security", "crowd-security", "parking-security"],
+      response: "Our Yokohama office and Tokyo control center work together to dispatch the nearest guard. In Yokohama and Kawasaki, arrival takes about 40 minutes (sample).",
+      features: [
+        "The port area has many logistics warehouses that are empty at night, which suits patrols covering several warehouses in one route. We check locks and send reports with photos.",
+        "Summer brings many seaside fireworks and events that require plans covering both crowds and traffic. We handle everything from meetings with the local police and fire department.",
+      ],
+      cases: ["road-construction-traffic", "fireworks-crowd"],
+      faq: [
+        { q: "Can you provide security for seaside events?", a: "Yes. We plan with weather and tide times in mind. For large events, please contact us two to three months in advance." },
+        { q: "Can you patrol several warehouses at night?", a: "Yes. We set a route based on the warehouse locations and patrol times." },
+      ],
+    },
+    {
+      slug: "saitama",
+      pref: 11,
+      name: "Saitama",
+      title: "Security Services in Saitama",
+      summary: "Served by our Saitama office: night patrols of industrial parks and parking lot security for suburban stores.",
+      lead: "In Saitama, served by our Saitama office, we often handle night patrols of industrial parks and logistics hubs and parking lot security for large suburban stores.",
+      office: { name: "Saitama office", address: "Omiya-ku, Saitama (sample)" },
+      cities: ["Saitama City", "Kawaguchi, Toda and Warabi", "Kawagoe and Tokorozawa", "Koshigaya, Soka and Kasukabe", "Kumagaya and the north (on request)"],
+      services: ["facility-security", "patrol-security", "traffic-security", "crowd-security", "parking-security"],
+      response: "Patrol guards from our Saitama office respond. In Saitama City, arrival takes about 30 minutes (sample).",
+      features: [
+        "Industrial parks and logistics hubs line the expressways, so patrols of factories that are empty at night and on holidays are our main service. Several factories can be covered under one contract.",
+        "Large suburban stores get crowded parking lots on weekends, and requests for parking lot security covering entry, exit and pedestrian safety are growing.",
+      ],
+      cases: ["factory-night-patrol", "parking-lot-retail"],
+      faq: [
+        { q: "Can you cover several factories in an industrial park?", a: "Yes. One route can cover several factories, with different patrol times for each." },
+        { q: "Do you cover northern Saitama?", a: "We cover areas such as Kumagaya depending on the location and type of work. Please ask us first." },
+      ],
+    },
+    {
+      slug: "chiba",
+      pref: 12,
+      name: "Chiba",
+      title: "Security Services in Chiba",
+      summary: "Served by our Chiba office: security for waterfront factories and logistics facilities and parking lots of large commercial facilities.",
+      lead: "In Chiba, served by our Chiba office, we provide facility security for waterfront factories and logistics facilities, parking lot security for large commercial facilities and bag checks at exhibition venues.",
+      office: { name: "Chiba office", address: "Chuo-ku, Chiba (sample)" },
+      cities: ["Chiba City", "Funabashi, Ichikawa and Urayasu", "Matsudo and Kashiwa", "Narashino and Yachiyo", "Around Narita (on request)"],
+      services: ["facility-security", "patrol-security", "safety-security", "traffic-security", "parking-security"],
+      response: "Patrol guards from our Chiba office respond. In Chiba and Funabashi, arrival takes about 40 minutes (sample).",
+      features: [
+        "The waterfront has many large factories and logistics facilities with wide grounds, so we propose a mix of access control and vehicle patrols.",
+        "With many large commercial facilities and exhibition venues, we also handle weekend parking lot security and bag checks at exhibitions.",
+      ],
+      cases: ["parking-lot-retail", "exhibition-bag-check"],
+      faq: [
+        { q: "Can you handle bag checks at exhibition venues?", a: "Yes. We plan the number of lanes and staff from the expected visitors and number of entrances." },
+        { q: "Do you cover the area around Narita?", a: "We cover the Narita area depending on the location and type of work. Please ask us first." },
+      ],
+    },
+  ],
+};

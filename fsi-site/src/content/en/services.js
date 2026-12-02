@@ -19,6 +19,7 @@ export default {
     ctaTitle: "Feel free to consult us about security",
     ctaText: "Site visits and estimates are free of charge. We also accept short-term and one-time requests.",
     ctaButton: "Contact us",
+    ctaEstimate: "Estimate the cost",
   },
 
   items: [

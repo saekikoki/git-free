@@ -15,7 +15,19 @@
 - [ ] `src/content/ja/legal.js`・`en/legal.js` … 個人情報保護方針・利用規約（法務の確認を受ける）
 - [ ] `src/editions/lite/news/`・`columns/` … サンプルの記事を消して、実際の記事に置き換える
 - [ ] `public/ogp.png` … SNS 共有カードの画像（1200×630 の PNG）を自社のロゴ入りのものに差し替える
-- [ ] `public/favicon.svg` … ブラウザのタブに出るアイコン
+- [ ] `public/favicon.svg` … ブラウザのタブに出るアイコン（ホーム画面に追加したときのアイコンにも使う）
+- [ ] `src/content/pricing.js` … **料金シミュレーターの単価・割増率と、給与シミュレーターの金額**。
+      実際の料金表に合わせたら、`src/content/ja/tools.js`・`en/tools.js` の `estimate.notes` と
+      `careers.js` の `salary.notes` から「架空のサンプル」の行を消す
+- [ ] `src/content/company-profile.js` の `recruitEmail` … 応募メールの宛先
+- [ ] `src/content/ja/credentials.js`・`en/credentials.js` … 営業所・有資格者の人数・保険・認証・所属団体
+      （持っていない認証・加入していない保険は行ごと消す）
+- [ ] `src/content/ja/areas.js`・`en/areas.js` … 対応エリア・営業所・地域ごとの特徴と実績
+- [ ] `src/content/ja/glossary.js`・`en/glossary.js` … 用語集（法令の内容を最新のものと照らし合わせる）
+- [ ] `src/content/ja/careers.js`・`en/careers.js` … 資格取得支援の制度・手当、応募の項目
+- [ ] `src/content/ja/home.js` の `control` … 管制センターの表示（イメージである旨の注記は残す）
+- [ ] `src/editions/lite/announcements.js` … 期間限定のお知らせ（サンプルを消すか、実際のお知らせにする）
+- [ ] `src/editions/lite/downloads/` … 資料の PDF を置く（任意）
 
 差し替えたら `npm run build:lite` → `npm run check:lite` を実行します。
 「サンプルのまま」「仮の info@example.com のまま」などの注意が出なくなれば完了です。

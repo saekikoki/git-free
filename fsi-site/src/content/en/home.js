@@ -42,4 +42,36 @@ export default {
     heading: "Columns",
     more: "View all columns",
   },
+
+  control: {
+    eyebrow: "CONTROL CENTER",
+    title: "Our control center watches over every site, 24/7",
+    lead: "Connected to guards at every site, our control center checks the situation day and night and gives instructions the moment something goes wrong.",
+    clock: "Current time (JST)",
+    status: "Normal operation",
+    stats: [
+      { id: "sites", label: "Active sites", unit: "" },
+      { id: "guards", label: "Guards on duty", unit: "" },
+      { id: "reports", label: "Reports today", unit: "" },
+      { id: "response", label: "Avg. response time", unit: " sec" },
+    ],
+    logTitle: "Latest reports",
+    logs: ["{site}: patrol completed, all clear", "{site}: scheduled check-in received", "{site}: lock check completed", "{site}: shift handover completed", "{site}: access log received"],
+    sites: ["Mall A", "Office B", "Warehouse C", "Worksite D", "Parking E", "Hospital F", "Factory G", "Venue H"],
+    note: "* For illustration only. Figures and reports do not reflect actual operations.",
+    more: "About our control center",
+    moreLink: "/news/2025-07-01-control-center",
+  },
+
+  tools: {
+    eyebrow: "TOOLS",
+    title: "Helpful Tools",
+    sub: "Check estimated costs and the right service for your site before you ask",
+    items: [
+      { to: "/estimate", icon: "🧮", title: "Cost Estimator", text: "Estimate costs from guards, shifts and days" },
+      { to: "/diagnosis", icon: "🧭", title: "Security Plan Finder", text: "Four questions to find the right service" },
+      { to: "/areas", icon: "🗾", title: "Service Areas", text: "Check the areas we cover on the map" },
+      { to: "/downloads", icon: "📄", title: "Downloads", text: "Print or save our brochure as a PDF" },
+    ],
+  },
 };

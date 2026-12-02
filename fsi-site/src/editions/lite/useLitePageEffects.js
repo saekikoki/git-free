@@ -36,6 +36,11 @@ const REVEAL_SELECTOR = [
   ".svc-other",
   ".case-card",
   ".case-voice",
+  ".tool-card",
+  ".cc-panel",
+  ".area-card",
+  ".qual-item",
+  ".day-flow-item",
 ].join(",");
 
 export default function useLitePageEffects() {

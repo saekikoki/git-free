@@ -11,6 +11,7 @@ import { PAGE_ENTRIES } from "./pageEntries";
 import { loadNewsBody } from "./dataSource";
 import { langFromPath } from "../../i18n/lang";
 import { loadContent } from "../../content";
+import { FEATURES } from "./config";
 
 export function preload(pathname) {
   const lang = langFromPath(pathname);
@@ -36,7 +37,22 @@ export function prefetchPages() {
   const run = () => {
     Object.values(PAGE_ENTRIES).forEach((entry) => entry.load().catch(() => {}));
     loadContent(lang).catch(() => {});
+    registerServiceWorker();
   };
   if ("requestIdleCallback" in window) window.requestIdleCallback(run, { timeout: 5000 });
   else setTimeout(run, 3000);
+}
+
+/**
+ * アプリのように使える仕組み（PWA）の登録。dist-lite/sw.js はビルド時に prerender.mjs が作る。
+ * ブラウザの決まりで、HTTPS のサイト（と手元の localhost）でだけ動く。開発サーバー（npm run dev:lite）では登録しない。
+ */
+function registerServiceWorker() {
+  if (!import.meta.env.PROD || !("serviceWorker" in navigator) || !window.isSecureContext) return;
+  if (FEATURES.pwa) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  } else {
+    // 機能をオフにしたときは、以前に登録したものを解除する
+    navigator.serviceWorker.getRegistrations?.().then((list) => list.forEach((r) => r.unregister())).catch(() => {});
+  }
 }

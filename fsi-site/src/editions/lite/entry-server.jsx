@@ -17,8 +17,9 @@ import App from "./App";
 import { PAGE_PATHS, enPath } from "./routes";
 import { PAGE_ENTRIES } from "./pageEntries";
 import { collections, newsErrors } from "./newsLoader";
-import { SITE_URL, LANGS, FEATURES, NOINDEX_ALL } from "./config";
+import { SITE_URL, LANGS, FEATURES, NOINDEX_ALL, CSP_EXTRA } from "./config";
 import { getContent, loadContent } from "../../content";
+import profile from "../../content/company-profile";
 
 /** 全ページのプログラム・全言語の文言・全記事の本文を読み込む（HTML を作る前に1回だけ呼ぶ） */
 export async function preloadAll() {
@@ -43,7 +44,13 @@ export function render(url) {
 /** :slug を持つページの slug の一覧（事業内容・導入事例・募集職種） */
 function itemSlugs(name, lang) {
   const c = getContent(lang);
-  const list = { services: c.services.items, cases: c.cases.items, jobs: c.recruit.jobs.items }[name] || [];
+  const list = {
+    services: c.services.items,
+    cases: c.cases.items,
+    jobs: c.recruit.jobs.items,
+    areas: c.areas.items,
+    glossary: c.glossary.items,
+  }[name] || [];
   return list.map((item) => item.slug);
 }
 
@@ -135,4 +142,21 @@ export function getFeedData(lang) {
   };
 }
 
-export { SITE_URL, LANGS, NOINDEX_ALL, newsErrors };
+/** アプリとしてホーム画面に追加するときの設定（PWA の manifest.webmanifest の中身） */
+export function getWebManifest() {
+  const t = getContent("ja").common;
+  return {
+    name: t.siteName,
+    short_name: profile.brand.main,
+    description: t.defaultDescription,
+    lang: "ja",
+    start_url: "/",
+    scope: "/",
+    display: "standalone",
+    background_color: "#0b2a42",
+    theme_color: "#0b2a42",
+    icons: [{ src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
+  };
+}
+
+export { SITE_URL, LANGS, NOINDEX_ALL, FEATURES, CSP_EXTRA, newsErrors };

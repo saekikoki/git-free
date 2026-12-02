@@ -11,6 +11,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -62,9 +63,37 @@ function fixLinks(html) {
   });
 }
 
-/** 画像に読み込みの遅延と非同期デコードを付ける（表示速度の改善） */
-function lazyImages(html) {
-  return html.replace(/<img /g, '<img loading="lazy" decoding="async" ');
+// 画像の大きさと、軽い形式（WebP・AVIF）の有無。npm run images:lite（scripts/lite/optimize-images.mjs）が作る
+const IMAGE_INFO_FILE = fileURLToPath(new URL("../../src/editions/lite/data/images.json", import.meta.url));
+
+function readImageInfo() {
+  try {
+    return JSON.parse(fs.readFileSync(IMAGE_INFO_FILE, "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * 画像の表示を速くする（表示速度の改善）
+ *   - 画面に近づいてから読み込む（loading="lazy"）、読み込み中も画面を止めない（decoding="async"）
+ *   - 大きさ（width / height）を付けて、読み込んだときに文章がずれないようにする
+ *   - WebP・AVIF の画像があれば <picture> にして、対応するブラウザには軽い画像を送る
+ * 大きさと軽い形式の情報は、npm run images:lite を実行したときに作られる（未実行なら前の2つだけ）。
+ */
+function optimizeImages(html) {
+  const info = readImageInfo();
+  return html.replace(/<img ([^>]*?)src="([^"]+)"([^>]*)>/g, (all, before, src, after) => {
+    const i = info[decodeURI(src)] || info[src];
+    let img = `<img loading="lazy" decoding="async" ${before}src="${src}"${after}>`;
+    if (!i) return img;
+    if (i.width && i.height && !/\bwidth=/.test(all)) img = img.replace("<img ", `<img width="${i.width}" height="${i.height}" `);
+    const sources = [
+      i.avif && `<source type="image/avif" srcset="${i.avif}">`,
+      i.webp && `<source type="image/webp" srcset="${i.webp}">`,
+    ].filter(Boolean).join("");
+    return sources ? `<picture>${sources}${img}</picture>` : img;
+  });
 }
 
 /**
@@ -94,9 +123,13 @@ export function compileMarkdown(raw, filePath) {
   }
 
   const text = toPlainText(body);
-  const html = lazyImages(fixLinks(marked.parse(body, { gfm: true, breaks: true, async: false })));
+  const html = optimizeImages(fixLinks(marked.parse(body, { gfm: true, breaks: true, async: false })));
   // 一覧・検索結果・SNS 用の短い説明。summary がなければ本文の先頭から作る
   const excerpt = meta.summary || (text.length > 120 ? `${text.slice(0, 120)}…` : text);
+
+  if (meta.draft && !["true", "false"].includes(meta.draft)) {
+    throw new Error(`${where}: draft は true か false で書いてください（今: ${meta.draft}）`);
+  }
 
   return {
     meta: {
@@ -108,17 +141,39 @@ export function compileMarkdown(raw, filePath) {
       excerpt,
       image: meta.image || "",
       author: meta.author || "",
+      draft: meta.draft === "true",
     },
     html,
     text,
   };
 }
 
+/** 今日の日付（日本時間の YYYY-MM-DD）。LITE_BUILD_DATE を指定すると、その日としてビルドする */
+export function buildDateJst() {
+  return process.env.LITE_BUILD_DATE || new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+/**
+ * 公開しない記事か（下書き・予約公開）
+ *   draft: true            … 下書き。公開しない
+ *   date が今日より後の日付 … 予約公開。その日になってからビルドすると公開される
+ * 英語版（*.en.md）は日本語版に合わせるので、ここでは判定しない。
+ */
+export function isHidden(meta, today = buildDateJst()) {
+  if (meta.draft) return true;
+  return Boolean(meta.date) && meta.date > today;
+}
+
 /** Vite プラグイン本体 */
 export default function liteMarkdownPlugin() {
+  // 開発サーバー（npm run dev:lite）では、下書き・予約公開の記事も表示する（書きながら確認できるように）
+  let showHidden = false;
   return {
     name: "lite-markdown",
     enforce: "pre",
+    configResolved(config) {
+      showHidden = config.command === "serve";
+    },
     load(id) {
       const [file, query = ""] = id.split("?");
       if (!file.endsWith(".md")) return null;
@@ -128,6 +183,10 @@ export default function liteMarkdownPlugin() {
         result = compileMarkdown(raw, file);
       } catch (err) {
         this.error(`\n[ニュース・コラムの書き方に間違いがあります]\n  ${err.message}\n`);
+      }
+      // 下書き・予約公開の記事は、ビルドに中身を入れない（null にする。newsLoader.js が一覧から外す）
+      if (!showHidden && !file.endsWith(".en.md") && isHidden(result.meta)) {
+        return "export default null;";
       }
       const data = /(^|&)meta(&|$)/.test(query) ? result.meta : { html: result.html, text: result.text };
       return `export default ${JSON.stringify(data)};`;

@@ -151,6 +151,47 @@ updated: 2025-07-05
 
 記事のファイル（英語版があればそれも）を削除します。次のデプロイで、そのページは公開サイトからも消えます。
 
+### 下書き・予約公開
+
+ニュース・コラムの先頭の設定で、公開のタイミングを決められます。
+
+| 書き方 | 動き |
+|------|------|
+| `draft: true` | **下書き**。ビルドしても公開されない（記事の中身もサイトに入らない） |
+| `date:` を未来の日付にする | **予約公開**。その日以降にビルドしたときに公開される |
+
+```markdown
+---
+title: 年末年始の営業について
+category: お知らせ
+date: 2025-12-20
+draft: true
+---
+```
+
+- どちらも、開発サーバー（`npm run dev:lite`）では表示されます（書きながら確認できます）
+- 予約公開は「その日にビルドし直す」ことで公開されます。GitHub Actions の自動デプロイを使っていれば、
+  **毎朝 6:00（日本時間）に自動でビルドし直す**ので、日付が来たら自動で公開されます（`.github/workflows/lite-deploy.yml` の `schedule`）
+- 英語版（`.en.md`）は、日本語版と同じタイミングで公開されます
+
+### 防犯・防災コラムのひな形
+
+季節ごとの「防犯カレンダー」のコラムは、ひな形 `docs/templates/column-crime-prevention-calendar.md` をコピーして書けます。
+テーマの例（月ごと）と、検索で見つけてもらうための書き方のコツもひな形の中に書いています。
+
+### 記事に画像を入れるとき（表示を速くする）
+
+画像は `public/images/` に置き、本文に `![画像の説明](/images/ファイル名.png)` と書きます。
+画像を追加・差し替えたら、次のコマンドで軽い形式（WebP・AVIF）を作っておくと、表示が速くなります。
+
+```bash
+npm install --save-dev sharp   # 初回だけ
+npm run images:lite
+```
+
+ビルドのとき、記事の画像は自動で `<picture>`（ブラウザが使える一番軽い形式を選ぶ）になり、大きさ（幅・高さ）も付きます。
+作られた `.webp`・`.avif` と `src/editions/lite/data/images.json` は Git に入れてかまいません。
+
 ### 書き間違えたとき
 
 `title` がない、日付の形式が違う、ファイル名に日本語が入っている、などの間違いがあると、
@@ -186,6 +227,42 @@ updated: 2025-07-05
 | ヘッダー・フッター・ニュース画面のボタン名など | `src/content/ja/common.js` | `src/content/en/common.js` |
 | サイト内検索ページ | `src/content/ja/search.js` | `src/content/en/search.js` |
 | メニューのリンク名 | `src/editions/lite/config.js`（`label` が日本語、`labelEn` が英語） | 同左 |
+| 料金シミュレーター・警備プラン診断・資料ダウンロード・会社案内（印刷用）の文言 | `src/content/ja/tools.js` | `src/content/en/tools.js` |
+| **料金シミュレーターの単価・割増率、給与シミュレーターの金額**（両方の言語で共通） | `src/content/pricing.js` | 同左 |
+| 給与シミュレーター・応募メールの作成・向いている職種診断・資格取得支援 | `src/content/ja/careers.js` | `src/content/en/careers.js` |
+| 各職種の「1日の流れ」 | `src/content/ja/recruit.js` の各職種の `dayFlow` | `src/content/en/recruit.js` |
+| 対応エリア（地図の色分け・地域ごとのページ） | `src/content/ja/areas.js` | `src/content/en/areas.js` |
+| 警備の用語集（用語ごとのページ） | `src/content/ja/glossary.js` | `src/content/en/glossary.js` |
+| 認定・資格・保険のページ | `src/content/ja/credentials.js`（認定番号は `company-profile.js` の `securityLicense`） | `src/content/en/credentials.js` |
+| トップの「管制センター」の表示 | `src/content/ja/home.js` の `control` | `src/content/en/home.js` |
+| 期間限定のお知らせ（画面の一番上） | `src/editions/lite/announcements.js` | 同左（`en:` の部分） |
+| 資料ダウンロードの PDF | `src/editions/lite/downloads/` に PDF を置く（説明は `tools.js` の `downloads.files`） | 同左 |
+| トップの動画背景 | `src/content/media.js`（動画は `public/videos/` に置く） | 同左 |
+| 応募メールの宛先 | `src/content/company-profile.js` の `recruitEmail` | 同左 |
+
+### 機能のオン・オフ
+
+`src/editions/lite/config.js` の `FEATURES` で、機能ごとにオン（`true`）・オフ（`false`）を切り替えられます。
+オフにした機能のページは作られず、メニューやリンクからも消えます（ヘッダー・フッター・サイトマップのリンクは `config.js` で手で消してください）。
+
+| 名前 | 機能 |
+|------|------|
+| `tools` | 料金シミュレーター（`/estimate/`）・警備プラン診断（`/diagnosis/`）・資料ダウンロード（`/downloads/`）・会社案内（`/brochure/`） |
+| `careerTools` | 給与シミュレーター・応募メールの作成・向いている職種診断・資格取得支援（`/recruit/...`） |
+| `areas` | 対応エリア（`/areas/` と地域ごとのページ） |
+| `glossary` | 警備の用語集（`/glossary/` と用語ごとのページ） |
+| `credentials` | 認定・資格・保険（`/company/credentials/`） |
+| `controlCenter` | トップページの「管制センター」の動きのある表示 |
+| `mobileCta` | スマートフォンの画面下の「電話する・料金の目安・メール」ボタン |
+| `announcements` | 画面上部の期間限定のお知らせ |
+| `viewTransitions` | ページ切り替えのなめらかなアニメーション |
+| `pwa` | ホーム画面への追加と、通信なしでの表示（HTTPS の CloudFront 版でだけ動く） |
+
+### 外部のサービスを追加するとき（セキュリティ設定）
+
+全ページに、読み込んでよい外部のサイトを決めるセキュリティ設定（Content Security Policy）を入れています。
+アクセス解析や動画の埋め込みなど、外部のサービスを追加したときは、`src/editions/lite/config.js` の `CSP_EXTRA` にそのドメインを足してください。
+足さないと、そのサービスの読み込みがブラウザに止められます（ブラウザの開発者ツールの「Console」にエラーが出ます）。
 
 ### 編集のコツ
 
@@ -211,7 +288,10 @@ GitHub にリポジトリを置くと、次の2つが自動で動きます（設
 | ファイル | いつ動くか | 何をするか |
 |------|------|------|
 | `lite-check.yml` | プルリクエストを作ったとき | ビルドと公開前チェック（AWS には接続しない） |
-| `lite-deploy.yml` | `main` ブランチに push したとき | ビルド・チェック・S3（または CloudFront）へのデプロイ |
+| `lite-deploy.yml` | `main` ブランチに push したとき、と**毎朝 6:00（日本時間）** | ビルド・チェック・S3（または CloudFront）へのデプロイ |
+
+> 毎朝のデプロイは、予約公開の記事と期間限定のお知らせを、その日になったら表示するためのものです。
+> 不要なら `lite-deploy.yml` の `schedule:` の2行を消してください（GitHub の決まりで、60日間リポジトリに更新がないと自動で止まります）。
 
 ### 準備（最初の1回だけ）
 

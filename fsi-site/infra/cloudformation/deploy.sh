@@ -103,15 +103,15 @@ npm run check:lite -- --require-site-url || error "公開前チェックでエ�
 
 # ---- 4. アップロード ----
 log "Step 4/5: ファイルをアップロード中..."
-# JS・CSS はファイル名に中身のハッシュが付くので長くキャッシュ。HTML が参照する前に置く
-aws s3 sync dist-lite/assets "s3://${BUCKET}/assets" --region "$REGION" \
-  --cache-control "public, max-age=31536000, immutable"
-# HTML・sitemap.xml・RSS・画像は更新がすぐ届くようキャッシュしない。消したページはバケットからも消す
-aws s3 sync dist-lite "s3://${BUCKET}" --region "$REGION" --delete --exclude "assets/*" \
-  --cache-control "no-cache"
-# 使われなくなった古い JS・CSS を掃除
-aws s3 sync dist-lite/assets "s3://${BUCKET}/assets" --region "$REGION" --delete \
-  --cache-control "public, max-age=31536000, immutable"
+# S3 版は、S3 がファイルを圧縮して送らないので、前もって圧縮してからアップロードする（表示速度の改善）。
+# CloudFront 版は CloudFront が自動で圧縮するので、そのままアップロードする。
+# 詳しくは infra/scripts/lib/upload-lite.sh を参照
+source "${PROJECT_ROOT}/infra/scripts/lib/upload-lite.sh"
+if [ "$USE_CLOUDFRONT" = true ]; then
+  upload_lite "$BUCKET" "$REGION" false
+else
+  upload_lite "$BUCKET" "$REGION" "${LITE_GZIP:-true}"
+fi
 
 # ---- 5. CloudFront のキャッシュ削除 ----
 if [ -n "$DIST_ID" ] && [ "$DIST_ID" != "None" ]; then

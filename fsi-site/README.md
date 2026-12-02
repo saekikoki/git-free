@@ -45,7 +45,23 @@ React + Vite で構築したコーポレートサイトです。
 | アクセス | 企業情報ページに住所・最寄り駅・地図。地図はボタンを押したときだけ Google マップを読み込む |
 | 動きの演出 | スクロールでフェードイン、数字のカウントアップ。端末の「視差効果を減らす」設定では動かさない |
 | 印刷 | メニューや装飾を消した印刷用レイアウト |
-| 公開前チェック | `npm run check:lite` でリンク切れ・画像の付け忘れ・alt なし画像・仮の連絡先などを検出 |
+| 公開前チェック | `npm run check:lite` でリンク切れ・画像の付け忘れ・alt なし画像・仮の連絡先・サンプルの単価、アクセシビリティ（名前のないボタン・ラベルのない入力欄・見出しの段の飛ばし）などを検出 |
+| 警備料金シミュレーター | `/estimate/`。警備の種類・時間帯・人数・日数から料金の目安を計算し、条件を入れた見積もり依頼メールの下書きを作る（単価は `src/content/pricing.js`） |
+| 警備プラン診断 | `/diagnosis/`。4つの質問で現場に合った警備を提案し、サービスの詳細・料金シミュレーター・相談メールへ案内 |
+| 資料ダウンロード・会社案内 | `/downloads/`（`src/editions/lite/downloads/` に置いた PDF を自動で一覧に出す）、`/brochure/`（印刷・PDF 保存用の会社案内） |
+| 採用向けツール | 給与シミュレーター（`/recruit/salary/`）、応募メールの作成（`/recruit/apply/`）、向いている職種診断（`/recruit/diagnosis/`）、資格取得支援（`/recruit/qualifications/`）、各職種の「1日の流れ」 |
+| 対応エリア | `/areas/` に色分けした日本地図（タイル型）、地域ごとのページ（`/areas/tokyo/` など。地域を指定したサービスの構造化データつき） |
+| 警備の用語集 | `/glossary/` と用語ごとのページ（`/glossary/type-1-security/` など。用語の構造化データつき） |
+| 認定・資格・保険 | `/company/credentials/`。警備業の認定、営業所、有資格者の人数、保険、認証・所属団体 |
+| 管制センターの表示 | トップページに、日本時間の時計・見本の稼働状況・報告が動く「管制センター」の表示（イメージである旨を注記） |
+| スマホの固定ボタン | スマートフォンの画面下に「電話する（緊急時24時間）・料金の目安・メール」 |
+| お知らせバナー | 期間を決めて全ページの上部に表示（`src/editions/lite/announcements.js`）。閉じるボタンつき |
+| 下書き・予約公開 | 記事に `draft: true` で下書き、未来の `date` で予約公開。自動デプロイは毎朝ビルドし直して公開する |
+| 文字サイズ | ヘッダーの Aa で 標準・大・特大 を切り替え（選んだ大きさを覚える） |
+| ページ切り替えの演出 | View Transitions API でなめらかに切り替え（非対応のブラウザ・「視差効果を減らす」設定では普通に切り替え） |
+| アプリのように使える（PWA） | ホーム画面への追加、一度開いたページを通信なしで表示、通信できないときの案内ページ（HTTPS の CloudFront 版でだけ動く） |
+| セキュリティ設定 | 全ページに Content Security Policy（読み込んでよい外部サイトを限定。ページ内のスクリプトはハッシュで許可）と Referrer-Policy |
+| 表示速度（追加分） | S3 版はアップロード前に HTML・CSS・JS を gzip で圧縮（転送量 1/3〜1/5）。記事の画像は `npm run images:lite` で WebP・AVIF と大きさの情報を作り、`<picture>` で配信 |
 | HTTPS・独自ドメイン | `deploy-lite-cdn.sh` で CloudFront 経由の配信（任意） |
 | 自動デプロイ | GitHub Actions（`.github/workflows/`）。プルリクエストでチェック、`main` への push でデプロイ |
 
@@ -83,14 +99,17 @@ fsi-site/
 │   ├── lib/lite-cdn-stack.ts ← 廉価版の CloudFront 配信（HTTPS・独自ドメイン。任意）
 │   ├── cloudformation/    ←   廉価版の CloudFormation テンプレート（lite-site.yaml）と deploy.sh / destroy.sh
 │   ├── scripts/
+│   │   ├── lib/upload-lite.sh                      ← 廉価版のアップロード（S3 版は gzip 圧縮して送る）
 │   │   ├── deploy.sh / destroy.sh / seed-users.sh  ← フル版
 │   │   ├── deploy-lite.sh / destroy-lite.sh        ← 廉価版（S3 のみ・HTTP）
 │   │   └── deploy-lite-cdn.sh / destroy-lite-cdn.sh ← 廉価版（S3 + CloudFront・HTTPS）
 │   └── package.json       ←   CDK 用の依存関係（フロントとは別管理）
 │
 ├── scripts/lite/          ← ★ 廉価版のビルド用スクリプト（Node.js）
-│   ├── prerender.mjs      ←   ページの事前HTML化、sitemap.xml・robots.txt・RSS の生成
-│   └── check.mjs          ←   公開前チェック（npm run check:lite）
+│   ├── prerender.mjs      ←   ページの事前HTML化、sitemap.xml・robots.txt・RSS・CSP・PWA（sw.js）の生成
+│   ├── check.mjs          ←   公開前チェック（npm run check:lite）
+│   ├── optimize-images.mjs ←  画像の WebP・AVIF 化（npm run images:lite）
+│   └── precompress.mjs    ←   S3 版のアップロード前の gzip 圧縮（デプロイスクリプトが使う）
 │
 ├── .github/workflows/     ← GitHub Actions（廉価版の自動チェック・自動デプロイ）
 │
@@ -144,11 +163,18 @@ src/
 │       ├── dataSource.js    ←   ニュース・コラム → Markdown
 │       ├── newsLoader.js    ←   Markdown の読み込み（一覧用の情報は最初に、本文は開いたときに）
 │       ├── useLitePageEffects.js ← ページ切り替え時の処理（<html lang>、フェードイン）
+│       ├── announcements.js ←   ★ 期間限定のお知らせ（画面の一番上）
+│       ├── AnnouncementBar.jsx / MobileCtaBar.jsx ← お知らせバナー / スマホの画面下の固定ボタン
+│       ├── today.js         ←   今日の日付（ビルドした日とブラウザの日付の使い分け）
+│       ├── downloadFiles.js ←   資料ダウンロードの PDF の一覧（downloads/ に置いた PDF）
+│       ├── downloads/*.pdf  ←   ★ 資料ダウンロードの PDF
 │       ├── news/*.md        ←   ★ ニュース記事（1記事1ファイル。英語版は *.en.md）
 │       └── columns/*.md     ←   ★ コラム記事（書き方はニュースと同じ）
 │
 ├── content/                 ← ★ 画面に出る文言（フル版・廉価版で共通）
 │   ├── company-profile.js   ←   ★ 会社の基本情報（社名・住所・連絡先・SNS。公開前に書き換える）
+│   ├── pricing.js           ←   ★ 料金シミュレーターの単価・給与シミュレーターの金額（公開前に書き換える）
+│   ├── media.js             ←   トップの動画背景の設定
 │   ├── ja/                  ←   日本語（home / services / cases / company / recruit / faq / contact / legal / common / search）
 │   ├── en/                  ←   英語（ja/ と同じファイル名・同じ項目名）
 │   └── index.js             ←   今の言語の文言を返す useContent()（文言はページごとに分けて読み込む）
@@ -163,6 +189,10 @@ src/
 │   ├── company/             ← 企業情報（アクセス地図）・採用情報・職種の詳細  … 共通
 │   ├── legal/               ← 個人情報保護方針・利用規約・サイトマップ        … 共通
 │   ├── faq/                 ← よくある質問                                    … 廉価版のみ
+│   ├── tools/               ← 料金シミュレーター・警備プラン診断・資料・会社案内 … 廉価版のみ
+│   ├── careers/             ← 給与シミュレーター・応募メール・職種診断・資格  … 廉価版のみ
+│   ├── areas/               ← 対応エリア（タイル型の日本地図）                … 廉価版のみ
+│   ├── glossary/            ← 警備の用語集                                    … 廉価版のみ
 │   ├── search/              ← サイト内検索                                    … 廉価版のみ
 │   ├── errors/              ← 404（ページが見つかりません）                   … 廉価版のみ
 │   ├── contact/             ← お問い合わせフォーム                            … フル版のみ
@@ -293,7 +323,8 @@ npm run deploy:lite
 3. S3バケット `gon-hp-lite-<アカウントID>` を作る（既にあればそのまま使う）
 4. 静的ウェブサイトホスティングを有効にする。存在しないURLには `404.html` を返す
 5. 誰でも読み取れるバケットポリシーを設定する
-6. `dist-lite/` をアップロードする（`assets/` の JS・CSS は長期キャッシュ、HTML などはキャッシュなし。消した記事のページはバケットからも消える）
+6. `dist-lite/` をアップロードする（`assets/` の JS・CSS は長期キャッシュ、HTML などはキャッシュなし。消した記事のページはバケットからも消える）。
+   S3 はファイルを圧縮して送らないので、HTML・CSS・JS などは gzip で圧縮してから送る（`LITE_GZIP=false` で圧縮しない）
 
 完了すると公開URL（`http://gon-hp-lite-<アカウントID>.s3-website.ap-northeast-3.amazonaws.com`）が表示されます。
 
@@ -510,6 +541,7 @@ lsof -ti :5173 | xargs kill
 | `npm run dev:lite` | 廉価 | 開発サーバー起動（API不要） |
 | `npm run build:lite` | 廉価 | ビルド → `dist-lite/`（事前HTML化・sitemap.xml・RSS まで） |
 | `npm run check:lite` | 廉価 | 公開前チェック（`--strict` を付けると注意もエラー扱い） |
+| `npm run images:lite` | 廉価 | `public/images/` の画像から WebP・AVIF を作る（初回は `npm install --save-dev sharp` が必要） |
 | `npm run preview:lite` | 廉価 | `dist-lite/` をローカルで確認 |
 | `npm run deploy:lite` | 廉価 | ビルド・チェックしてS3にデプロイ（HTTP） |
 | `npm run deploy:lite:cdn` | 廉価 | ビルド・チェックして S3 + CloudFront にデプロイ（HTTPS、CDK） |

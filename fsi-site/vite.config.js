@@ -20,15 +20,19 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
  *   2. なければ、端末の設定（ダークモードかどうか）
  */
 function liteThemePlugin() {
+  // 3. 文字サイズ（ヘッダーの Aa ボタンで選んだもの。標準以外のときだけ <html data-font="l|xl">）
   const script =
-    "(function(){try{var t=localStorage.getItem('fsi-theme');" +
+    "(function(){try{var d=document.documentElement,t=localStorage.getItem('fsi-theme');" +
     "if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}" +
-    "document.documentElement.dataset.theme=t}catch(e){}})();";
+    "d.dataset.theme=t;var f=localStorage.getItem('fsi-font');if(f==='l'||f==='xl'){d.dataset.font=f}}catch(e){}})();";
   return {
     name: "lite-theme",
     transformIndexHtml() {
       return [
         { tag: "meta", attrs: { name: "color-scheme", content: "light dark" }, injectTo: "head-prepend" },
+        // アプリのようにホーム画面に追加するための設定（PWA。manifest.webmanifest は prerender.mjs が作る）
+        { tag: "link", attrs: { rel: "manifest", href: "/manifest.webmanifest" }, injectTo: "head" },
+        { tag: "link", attrs: { rel: "apple-touch-icon", href: "/favicon.svg" }, injectTo: "head" },
         { tag: "script", children: script, injectTo: "head-prepend" },
       ];
     },
@@ -42,7 +46,13 @@ export default defineConfig(({ mode, isSsrBuild }) => {
   const edition = mode === "lite" ? "lite" : "full";
   const apiTarget = env.VITE_API_TARGET || "http://localhost:3001";
 
+  // ビルドした日（日本時間）。お知らせバナーの表示期間の判定に使う（src/editions/lite/today.js）
+  const buildDate = process.env.LITE_BUILD_DATE || new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+
   return {
+    define: {
+      __BUILD_DATE__: JSON.stringify(buildDate),
+    },
     // liteMarkdownPlugin: ニュース・コラムの Markdown をビルド時に HTML に変換する
     plugins: [react(), liteMarkdownPlugin(), ...(edition === "lite" ? [liteThemePlugin()] : [])],
     resolve: {

@@ -55,6 +55,8 @@ export default {
 
   // 連絡先（お問い合わせページ・個人情報保護方針・構造化データ）
   email: "info@example.com",
+  // 採用の応募メールの宛先（応募メールの作成ページ /recruit/apply/ で使う）
+  recruitEmail: "recruit@example.com",
   privacyEmail: "privacy@example.com",
   phone: "03-0000-0000",
   // 海外向けの電話番号表記（英語ページで使う）

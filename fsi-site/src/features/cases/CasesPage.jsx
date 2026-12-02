@@ -66,7 +66,7 @@ export default function CasesPage() {
 
           <div className="case-grid">
             {shown.map((c) => (
-              <CaseCard key={c.slug} item={c} more={t.more} />
+              <CaseCard key={c.slug} item={c} more={t.more} level={2} />
             ))}
           </div>
         </div>

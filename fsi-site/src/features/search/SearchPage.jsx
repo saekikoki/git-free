@@ -16,6 +16,7 @@ import { normalize, prepareSearch, searchSite } from "./searchIndex";
 // 検索結果の種類ごとの表示名（search.js のキー）
 const TYPE_LABEL = {
   page: "typePage", news: "typeNews", columns: "typeColumns", service: "typeService", case: "typeCase", job: "typeJob",
+  area: "typeArea", term: "typeTerm",
 };
 
 /** 文章の中の検索語に <mark> を付けて目立たせる */

@@ -9,6 +9,11 @@
  *   2025-07-01-ai-division.en.md  … 同じ記事の英語版（任意。ない記事は英語ページを作らない）
  * ファイル名（.md を除いた部分）が記事のURLになる（/news/2025-07-01-ai-division/）。
  *
+ * 公開しない記事:
+ *   draft: true …… 下書き。ビルドしても公開されない
+ *   date が未来 …… 予約公開。その日以降にビルドすると公開される（自動デプロイは毎朝ビルドし直す）
+ *   どちらも開発サーバー（npm run dev:lite）では表示される（確認用）。
+ *
  * Markdown はビルド時に HTML に変換している（scripts/lite/markdown.mjs）。
  *   - 見出し・日付などの「一覧用の情報」は最初から読み込む（軽い）
  *   - 本文は、その記事を開いたときに初めて読み込む（全記事の本文を最初に送らない）
@@ -32,13 +37,17 @@ const slugOf = (filePath) => filePath.split("/").pop().replace(/\.en\.md$|\.md$/
 const bySlug = (record) => Object.fromEntries(Object.entries(record).map(([p, v]) => [slugOf(p), v]));
 
 function createCollection(dir, metaJa, metaEn, bodyJa, bodyEn) {
-  const ja = bySlug(metaJa);
+  const allJa = bySlug(metaJa);
   const en = bySlug(metaEn);
   const loadersJa = bySlug(bodyJa);
   const loadersEn = bySlug(bodyEn);
 
+  // 下書き（draft: true）と予約公開（date が未来）の記事は、ビルド時に中身が null になっている（scripts/lite/markdown.mjs）。
+  // 一覧にも出さず、ページも作らない。英語版も同じ扱いにする
+  const ja = Object.fromEntries(Object.entries(allJa).filter(([, m]) => m));
   for (const slug of Object.keys(en)) {
-    if (!ja[slug]) newsErrors.push(`src/editions/lite/${dir}/${slug}.en.md: 日本語版の ${slug}.md がありません`);
+    if (!(slug in allJa)) newsErrors.push(`src/editions/lite/${dir}/${slug}.en.md: 日本語版の ${slug}.md がありません`);
+    else if (!ja[slug]) delete en[slug];
   }
 
   // 一覧用の情報。新しい順（同じ日付ならファイル名の逆順）

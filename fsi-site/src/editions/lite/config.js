@@ -36,11 +36,41 @@ export const FEATURES = {
   search: true,   // サイト内検索（/search）
   rss: true,      // RSS 配信（/feed.xml）
   columns: true,  // コラム（/columns。記事は src/editions/lite/columns/*.md）
+
+  // お客様向けツール: 警備料金シミュレーター（/estimate）・警備プラン診断（/diagnosis）・
+  //                    資料ダウンロード（/downloads）・会社案内（/brochure）
+  tools: true,
+  // 採用向けツール: 給与シミュレーター・応募メールの作成・向いている職種診断・資格取得支援（/recruit/...）
+  careerTools: true,
+  areas: true,          // 対応エリア（/areas と地域ごとのページ）
+  glossary: true,       // 警備の用語集（/glossary と用語ごとのページ）
+  credentials: true,    // 認定・資格・保険（/company/credentials）
+  controlCenter: true,  // トップページの「管制センター」の動きのある表示
+  mobileCta: true,      // スマートフォンの画面下に固定の「電話する」などのボタン
+  announcements: true,  // 画面上部の期間限定のお知らせ（内容は announcements.js）
+  viewTransitions: true, // ページ切り替えのなめらかなアニメーション
+  // アプリのように使える機能（PWA）。ホーム画面への追加と、一度開いたページの通信なしでの表示。
+  // HTTPS のサイト（CloudFront 版）でだけ動く（S3 だけの HTTP のサイトでは、ブラウザの決まりで動かない）
+  pwa: true,
+};
+
+// セキュリティ設定（Content Security Policy）。読み込んでよい外部のサイトを決め、
+// 不正なスクリプトの実行を防ぐ。ビルド時に全ページの <head> に入れる（scripts/lite/prerender.mjs）。
+// 外部のサービス（アクセス解析・動画の埋め込みなど）を追加するときは、ここにドメインを足す。
+//   例: script: ["https://www.googletagmanager.com"]
+export const CSP_EXTRA = {
+  script: [],
+  style: [],
+  img: [],
+  connect: [],
+  frame: [],
+  font: [],
 };
 
 export const headerNav = [
   { label: "事業内容", labelEn: "Services", to: "/services" },
   { label: "導入事例", labelEn: "Cases", to: "/cases" },
+  { label: "料金の目安", labelEn: "Pricing", to: "/estimate" },
   { label: "ニュース", labelEn: "News", to: "/news" },
   { label: "企業情報", labelEn: "Company", to: "/company" },
   { label: "採用情報", labelEn: "Careers", to: "/recruit" },
@@ -64,10 +94,21 @@ export const footerNav = [
     ],
   },
   {
+    heading: "ご依頼の前に",
+    headingEn: "Before you ask",
+    links: [
+      { label: "警備料金シミュレーター", labelEn: "Cost Estimator", to: "/estimate" },
+      { label: "警備プラン診断", labelEn: "Security Plan Finder", to: "/diagnosis" },
+      { label: "対応エリア", labelEn: "Service Areas", to: "/areas" },
+      { label: "資料ダウンロード", labelEn: "Downloads", to: "/downloads" },
+    ],
+  },
+  {
     heading: "企業情報",
     headingEn: "Company",
     links: [
       { label: "会社概要", labelEn: "Company", to: "/company" },
+      { label: "認定・資格・保険", labelEn: "Credentials", to: "/company/credentials" },
       { label: "採用情報", labelEn: "Careers", to: "/recruit" },
       { label: "お問い合わせ", labelEn: "Contact", to: "/contact" },
     ],
@@ -78,6 +119,7 @@ export const footerNav = [
     links: [
       { label: "ニュースリリース", labelEn: "News", to: "/news" },
       { label: "コラム", labelEn: "Columns", to: "/columns" },
+      { label: "警備の用語集", labelEn: "Glossary", to: "/glossary" },
       { label: "よくある質問", labelEn: "FAQ", to: "/faq" },
     ],
   },
@@ -99,7 +141,29 @@ export const sitemap = [
     links: [
       { label: "トップページ", labelEn: "Home", to: "/" },
       { label: "企業情報", labelEn: "Company", to: "/company" },
+      { label: "認定・資格・保険", labelEn: "Certifications, Qualifications & Insurance", to: "/company/credentials" },
+      { label: "対応エリア", labelEn: "Service Areas", to: "/areas" },
+    ],
+  },
+  {
+    heading: "採用情報",
+    headingEn: "Careers",
+    links: [
       { label: "採用情報", labelEn: "Careers", to: "/recruit" },
+      { label: "向いている職種診断", labelEn: "Career Match", to: "/recruit/diagnosis" },
+      { label: "給与シミュレーター", labelEn: "Salary Simulator", to: "/recruit/salary" },
+      { label: "資格取得支援", labelEn: "Certification Support", to: "/recruit/qualifications" },
+      { label: "応募メールの作成", labelEn: "Application Email", to: "/recruit/apply" },
+    ],
+  },
+  {
+    heading: "ご依頼の前に",
+    headingEn: "Before you ask",
+    links: [
+      { label: "警備料金シミュレーター", labelEn: "Cost Estimator", to: "/estimate" },
+      { label: "警備プラン診断", labelEn: "Security Plan Finder", to: "/diagnosis" },
+      { label: "資料ダウンロード", labelEn: "Downloads", to: "/downloads" },
+      { label: "会社案内（印刷用）", labelEn: "Company Brochure (printable)", to: "/brochure" },
     ],
   },
   {
@@ -122,6 +186,7 @@ export const sitemap = [
     links: [
       { label: "ニュースリリース一覧", labelEn: "All news", to: "/news" },
       { label: "コラム一覧", labelEn: "All columns", to: "/columns" },
+      { label: "警備の用語集", labelEn: "Security Glossary", to: "/glossary" },
     ],
   },
   {

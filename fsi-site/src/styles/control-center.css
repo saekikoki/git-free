@@ -1,0 +1,97 @@
+/* === トップページの「管制センター」（ControlCenter.jsx。廉価版）=== */
+.cc {
+  position: relative;
+  padding: 88px 0;
+  overflow: hidden;
+  color: #e6f2f8;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(43, 176, 214, 0.18), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(59, 85, 182, 0.25), transparent 50%),
+    linear-gradient(160deg, #061a2b 0%, #0b2a42 60%, #0a2236 100%);
+}
+/* 細かい格子（モニターの雰囲気） */
+.cc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(127, 210, 234, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(127, 210, 234, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+}
+.cc-inner { position: relative; max-width: var(--max-width); margin: 0 auto; padding: 0 24px; }
+.cc-head { text-align: center; margin-bottom: 40px; }
+.cc-eyebrow { margin: 0; font-family: var(--font-heading); font-size: 13px; font-weight: 700; letter-spacing: 0.24em; color: #7fd2ea; }
+.cc-title { margin: 10px 0 12px; font-size: clamp(24px, 3.4vw, 34px); color: #fff; }
+.cc-lead { margin: 0 auto; max-width: 640px; font-size: 15px; line-height: 1.9; color: #b9d3e2; }
+
+.cc-panel {
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) 1fr;
+  gap: 32px;
+  align-items: center;
+  padding: 28px;
+  border-radius: 20px;
+  background: rgba(8, 30, 48, 0.7);
+  border: 1px solid rgba(127, 210, 234, 0.22);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 30px 60px rgba(0, 0, 0, 0.35), inset 0 0 60px rgba(43, 176, 214, 0.06);
+}
+
+/* レーダー */
+.cc-radar svg { width: 100%; height: auto; display: block; }
+.cc-ring { fill: none; stroke: rgba(127, 210, 234, 0.35); stroke-width: 1; }
+.cc-axis { stroke: rgba(127, 210, 234, 0.2); stroke-width: 1; }
+.cc-sweep { transform-origin: 100px 100px; animation: cc-sweep 4s linear infinite; }
+.cc-sweep path { fill: rgba(43, 176, 214, 0.25); }
+.cc-dot { fill: #7fd2ea; animation: cc-blink 2.4s ease-in-out infinite; }
+.cc-dot-2 { animation-delay: 0.6s; }
+.cc-dot-3 { animation-delay: 1.2s; fill: #8ff0b5; }
+.cc-dot-4 { animation-delay: 1.8s; }
+@keyframes cc-sweep { to { transform: rotate(360deg); } }
+@keyframes cc-blink { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+/* ボード */
+.cc-status-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+.cc-status { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(143, 240, 181, 0.12); color: #8ff0b5; font-size: 13px; font-weight: 700; }
+.cc-pulse { width: 10px; height: 10px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6); animation: cc-pulse 1.8s infinite; }
+@keyframes cc-pulse { 0% { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6); } 70% { box-shadow: 0 0 0 10px rgba(61, 220, 132, 0); } 100% { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0); } }
+.cc-clock { display: flex; flex-direction: column; align-items: flex-end; }
+.cc-clock-label { font-size: 11px; color: #8fb2c6; }
+.cc-clock-value { font-family: var(--font-heading); font-size: 28px; font-weight: 800; letter-spacing: 0.08em; color: #fff; font-variant-numeric: tabular-nums; }
+
+.cc-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 18px; }
+.cc-stat { padding: 14px; border-radius: 12px; background: rgba(127, 210, 234, 0.07); border: 1px solid rgba(127, 210, 234, 0.15); }
+.cc-stat dt { font-size: 12px; color: #8fb2c6; }
+.cc-stat dd { margin: 4px 0 0; font-family: var(--font-heading); font-size: 26px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+.cc-stat dd span { margin-left: 2px; font-size: 13px; font-weight: 600; color: #b9d3e2; }
+
+.cc-log { padding: 14px 16px; border-radius: 12px; background: rgba(0, 0, 0, 0.25); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.cc-log-title { margin: 0 0 8px; font-family: var(--font-body); font-size: 12px; font-weight: 700; color: #8fb2c6; }
+.cc-log ul { list-style: none; margin: 0; padding: 0; min-height: 6.4em; }
+.cc-log li { display: flex; gap: 12px; padding: 3px 0; font-size: 13px; color: #d4e7f1; animation: cc-log-in 0.5s ease; }
+.cc-log li:first-child { color: #8ff0b5; }
+.cc-log time { color: #7fd2ea; }
+@keyframes cc-log-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+.cc-note { margin: 16px 0 0; text-align: center; font-size: 12px; color: #8fb2c6; }
+.cc-more { margin: 8px 0 0; text-align: center; font-size: 14px; }
+.cc-more a { color: #7fd2ea; font-weight: 700; text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .cc-panel { grid-template-columns: 1fr; }
+  .cc-radar { max-width: 220px; margin: 0 auto; }
+  .cc-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* 「視差効果を減らす」設定の端末では動かさない */
+@media (prefers-reduced-motion: reduce) {
+  .cc-sweep, .cc-dot, .cc-pulse, .cc-log li { animation: none; }
+}
+
+@media print {
+  .cc { background: #fff !important; color: #000 !important; padding: 12pt 0 !important; }
+  .cc * { color: #000 !important; }
+  .cc-radar { display: none; }
+  .cc-panel { background: #fff !important; border: 1px solid #999; box-shadow: none; grid-template-columns: 1fr; }
+}

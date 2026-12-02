@@ -17,6 +17,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -36,7 +37,10 @@ const entryFile = ["entry-server.js", "entry-server.mjs"].map((f) => path.join(s
 if (!entryFile) fail(".ssr-lite/entry-server.js がありません。先に SSR 用のビルドを実行してください。");
 
 const server = await import(pathToFileURL(entryFile).href);
-const { render, preloadAll, getPrerenderRoutes, getFeedData, SITE_URL, LANGS, NOINDEX_ALL, newsErrors } = server;
+const {
+  render, preloadAll, getPrerenderRoutes, getFeedData, getWebManifest,
+  SITE_URL, LANGS, NOINDEX_ALL, FEATURES, CSP_EXTRA, newsErrors,
+} = server;
 
 // ---- ニュース・コラムの書き方チェック（間違いがあればビルドを止める） ----
 if (newsErrors.length) {
@@ -69,6 +73,44 @@ function preloadTags(route) {
   return files.map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`);
 }
 
+// ---- セキュリティ設定（Content Security Policy）----
+// 読み込んでよいファイルの出どころを決めて、不正なスクリプトの実行を防ぐ。
+// ページの中に直接書いたスクリプト（表示テーマの設定など）は、中身の「指紋」（SHA-256）を許可リストに入れる。
+// 外部のサービスを追加するときは src/editions/lite/config.js の CSP_EXTRA にドメインを足す。
+const extra = (key) => (CSP_EXTRA?.[key] || []).join(" ");
+
+function cspFor(html) {
+  const hashes = new Set();
+  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+    const [, attrs, code] = m;
+    if (/\bsrc=/.test(attrs) || /type="application\/ld\+json"/.test(attrs) || !code.trim()) continue;
+    hashes.add(`'sha256-${crypto.createHash("sha256").update(code, "utf8").digest("base64")}'`);
+  }
+  return [
+    "default-src 'self'",
+    `script-src 'self' ${[...hashes].join(" ")} ${extra("script")}`,
+    `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com ${extra("style")}`,
+    `font-src 'self' data: https://fonts.gstatic.com ${extra("font")}`,
+    `img-src 'self' data: https: ${extra("img")}`,
+    `connect-src 'self' ${extra("connect")}`,
+    `frame-src https://maps.google.com https://www.google.com ${extra("frame")}`,
+    "media-src 'self'",
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ]
+    .map((d) => d.replace(/\s+/g, " ").trim())
+    .join("; ");
+}
+
+/** CSP を <head> の先頭（どのスクリプトよりも前）に入れる */
+function withCsp(html) {
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${cspFor(html)}">`;
+  return html.replace(/<head>/, `<head>\n    ${meta}`);
+}
+
 // ---- HTML の組み立て ----
 
 // React が出力した <title> <meta> <link rel=canonical|alternate> を <head> に移すために取り出す
@@ -92,7 +134,7 @@ function buildPage(route) {
     .replace(/<html lang="[^"]*"/, `<html lang="${route.lang}"`);
 
   if (!/<title/.test(html)) fail(`${route.url}: タイトルが出力されませんでした`);
-  return html;
+  return withCsp(html);
 }
 
 /** URL を出力先のファイルに変換する（/company/ → dist-lite/company/index.html） */
@@ -225,6 +267,82 @@ for (const lang of LANGS) {
   write(path.join(distDir, feedPath.replace(/^\//, "")), xml);
 }
 console.log(`[prerender] RSS フィードを作りました（${LANGS.map((l) => (l === "en" ? "/en/feed.xml" : "/feed.xml")).join(", ")}）`);
+
+// ---- アプリのように使える仕組み（PWA）----
+// manifest.webmanifest … ホーム画面に追加したときの名前・色・アイコン
+// sw.js               … サービスワーカー。一度開いたページと JS・CSS を端末に保存し、通信できないときに使う
+//   - ページ（HTML）は、いつも最新を取りに行き、通信できないときだけ保存したものを出す（古い内容が残らないように）
+//   - JS・CSS（/assets/）はファイル名が中身ごとに変わるので、保存したものを使う
+//   - まだ開いたことがないページを通信なしで開いたときは /offline/ を出す
+write(path.join(distDir, "manifest.webmanifest"), JSON.stringify(getWebManifest(), null, 2) + "\n");
+
+const coreAssets = [...new Set([...template.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]))];
+const precache = ["/", ...(FEATURES.pwa ? ["/offline/"] : []), "/favicon.svg", "/manifest.webmanifest", ...coreAssets];
+const swVersion = crypto.createHash("sha256").update(JSON.stringify([precache, routes.length, fs.readdirSync(path.join(distDir, "assets")).sort()])).digest("hex").slice(0, 12);
+
+const swSource = FEATURES.pwa
+  ? `/* 自動生成（scripts/lite/prerender.mjs）。編集しないこと */
+const CACHE = "fsi-lite-${swVersion}";
+const PRECACHE = ${JSON.stringify(precache)};
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("fsi-lite-") && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+function save(request, response) {
+  if (response && response.ok && response.type === "basic") {
+    const copy = response.clone();
+    caches.open(CACHE).then((c) => c.put(request, copy));
+  }
+  return response;
+}
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  // ページ: 最新を取りに行き、通信できないときは保存したもの（なければ /offline/）
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req)
+        .then((res) => save(req, res))
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match("/offline/")))
+    );
+    return;
+  }
+
+  // JS・CSS: 保存したものを使う（ファイル名が中身ごとに変わるので、古くならない）
+  if (url.pathname.startsWith("/assets/")) {
+    event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => save(req, res))));
+    return;
+  }
+
+  // そのほか（画像・RSS など）: 最新を取りに行き、通信できないときは保存したもの
+  event.respondWith(fetch(req).then((res) => save(req, res)).catch(() => caches.match(req)));
+});
+`
+  : `/* 自動生成（scripts/lite/prerender.mjs）。PWA をオフにしたので、以前に登録された仕組みを解除する */
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("fsi-lite-")).map((k) => caches.delete(k))))
+      .then(() => self.registration.unregister())
+  );
+});
+`;
+write(path.join(distDir, "sw.js"), swSource);
+console.log(`[prerender] manifest.webmanifest と sw.js を作りました（PWA: ${FEATURES.pwa ? "オン" : "オフ"}）`);
 
 // 一時ファイル（SSR 用のビルド・manifest）は公開しないので消す
 fs.rmSync(ssrDir, { recursive: true, force: true });

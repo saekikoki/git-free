@@ -97,7 +97,7 @@ export function breadcrumbJsonLd(items) {
 }
 
 /** 事業（サービス）の構造化データ */
-export function serviceJsonLd({ name, description, path, serviceType }) {
+export function serviceJsonLd({ name, description, path, serviceType, areaServed }) {
   if (!SITE_URL) return null;
   return {
     "@context": "https://schema.org",
@@ -107,7 +107,43 @@ export function serviceJsonLd({ name, description, path, serviceType }) {
     serviceType,
     url: absoluteUrl(canonicalPath(path)),
     provider: { "@id": ORG_ID(), "@type": "Organization", name: profile.siteName },
-    areaServed: { "@type": "Country", name: "Japan" },
+    // 対応する地域（指定がなければ日本全体）。例: { "@type": "AdministrativeArea", name: "東京都" }
+    areaServed: areaServed || { "@type": "Country", name: "Japan" },
+  };
+}
+
+/** 用語集の構造化データ。terms = [{ name, description, path }] */
+export function definedTermSetJsonLd({ name, description, path, terms, lang }) {
+  if (!SITE_URL) return null;
+  const setUrl = absoluteUrl(canonicalPath(path));
+  return {
+    "@context": "https://schema.org",
+    "@type": "DefinedTermSet",
+    "@id": `${setUrl}#set`,
+    name,
+    description,
+    url: setUrl,
+    inLanguage: lang,
+    hasDefinedTerm: terms.map((term) => ({
+      "@type": "DefinedTerm",
+      name: term.name,
+      description: term.description,
+      url: absoluteUrl(canonicalPath(term.path)),
+    })),
+  };
+}
+
+/** 用語1つの構造化データ */
+export function definedTermJsonLd({ name, description, path, setPath, lang }) {
+  if (!SITE_URL) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "DefinedTerm",
+    name,
+    description,
+    url: absoluteUrl(canonicalPath(path)),
+    inLanguage: lang,
+    inDefinedTermSet: `${absoluteUrl(canonicalPath(setPath))}#set`,
   };
 }
 

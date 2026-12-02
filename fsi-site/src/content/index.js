@@ -22,7 +22,11 @@ import jaCommon from "./ja/common";
 import enCommon from "./en/common";
 
 // 必要になったときに読み込む文言ファイル（ファイル名から .js を除いたもの）
-export const CONTENT_NAMES = ["home", "company", "recruit", "legal", "faq", "contact", "search", "services", "cases"];
+export const CONTENT_NAMES = [
+  "home", "company", "recruit", "legal", "faq", "contact", "search", "services", "cases",
+  // 廉価版で追加したページの文言（フル版でも読み込まれるが、ページは作らない）
+  "tools", "careers", "areas", "glossary", "credentials",
+];
 
 // ビルド時に ja/・en/ のファイルを探して、ファイルごとに分けて出力する（パターンは書き換えないこと）
 const LOADERS = import.meta.glob(["./ja/*.js", "./en/*.js", "!./ja/common.js", "!./en/common.js"], { import: "default" });

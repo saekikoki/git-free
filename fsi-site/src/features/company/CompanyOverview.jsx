@@ -21,6 +21,7 @@ import { breadcrumbJsonLd, organizationJsonLd } from "../../components/layout/se
 import { localizePath, useLang } from "../../i18n/lang";
 import { useContent } from "../../content";
 import AccessMap from "./AccessMap";
+import { FEATURES } from "@edition/config";
 
 export default function CompanyOverview() {
   const lang = useLang();
@@ -117,6 +118,12 @@ export default function CompanyOverview() {
               </div>
             ))}
           </dl>
+          {/* 認定・資格・保険のページ（廉価版のみ） */}
+          {FEATURES.credentials && t.profile.credentialsLink && (
+            <p className="corp-profile-more">
+              <Link to="/company/credentials">{t.profile.credentialsLink} →</Link>
+            </p>
+          )}
         </div>
       </section>
 

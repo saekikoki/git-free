@@ -10,15 +10,41 @@ import Link from "../../i18n/LocalizedLink";
 import { localizePath, useLang } from "../../i18n/lang";
 import { useContent } from "../../content";
 import Lines from "../../components/ui/Lines";
+import useHydrated from "../../components/ui/useHydrated";
+import media from "../../content/media";
+
+/** 背景に動画を流してよい端末か（画面幅・視差効果を減らす・データセーバーを確認） */
+function canPlayVideo() {
+  if (!media.heroVideo || typeof window === "undefined") return false;
+  if (!window.matchMedia?.(`(min-width: ${media.heroVideoMinWidth}px)`).matches) return false;
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
+  if (navigator.connection?.saveData) return false;
+  return true;
+}
 
 export default function Hero() {
   const lang = useLang();
   const t = useContent().home.hero;
+  // 動画は、ブラウザでの表示が終わってから追加する（事前HTML化の内容と食い違わないように）
+  const hydrated = useHydrated();
+  const showVideo = hydrated && canPlayVideo();
 
   return (
-    <section className="hero-v2">
+    <section className={`hero-v2 ${showVideo ? "has-video" : ""}`}>
       {/* 背景の装飾レイヤー */}
       <div className="hero-v2-bg" aria-hidden="true">
+        {showVideo && (
+          <video
+            className="hero-v2-video"
+            src={media.heroVideo}
+            poster={media.heroPoster || undefined}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+          />
+        )}
         <span className="hero-orb hero-orb-1"></span>
         <span className="hero-orb hero-orb-2"></span>
         <span className="hero-grid"></span>

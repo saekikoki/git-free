@@ -19,6 +19,9 @@
  *   - サイト内リンクの末尾に「/」がない（転送が1回挟まる）
  *   - タイトルが同じページが複数ある、タイトルや説明文が長すぎる
  *   - 外部サイトへのリンク一覧（リンク先が正しいかは目で確認してください）
+ *   - アクセシビリティ（名前のないボタン・リンク、ラベルのない入力欄、見出しの段の飛ばし、重複した id）
+ *   - セキュリティ設定（CSP）のないページ、大きさ（width・height）のない画像
+ *   - 応募メールの宛先・認定情報・料金の単価がサンプルのまま
  *
  * --strict を付けると、【注意】もエラーとして扱う。
  */
@@ -40,7 +43,7 @@ if (!fs.existsSync(distDir)) {
 }
 
 // ---- 1. 必要なファイル ----
-for (const f of ["index.html", "404.html", "sitemap.xml", "robots.txt", "feed.xml", "en/feed.xml", "ogp.png", "favicon.svg"]) {
+for (const f of ["index.html", "404.html", "sitemap.xml", "robots.txt", "feed.xml", "en/feed.xml", "ogp.png", "favicon.svg", "manifest.webmanifest", "sw.js"]) {
   if (!fs.existsSync(path.join(distDir, f))) errors.push(`必要なファイルがありません: dist-lite/${f}`);
 }
 
@@ -68,6 +71,70 @@ const titles = new Map();
 const externalLinks = new Set();
 const noSlashLinks = new Set();
 const h1Problems = [];
+const noSizeImages = new Set();
+const noCspPages = [];
+const a11yProblems = new Map(); // 問題の種類 → ページの一覧
+
+/** タグを取り除いた中身の文字（空白は詰める） */
+const innerText = (html) => html.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
+
+function addA11y(kind, page) {
+  if (!a11yProblems.has(kind)) a11yProblems.set(kind, new Set());
+  a11yProblems.get(kind).add(page);
+}
+
+/**
+ * アクセシビリティの簡易チェック（読み上げソフトやキーボードで使う人が困る書き方を探す）
+ *   - <html lang> がない
+ *   - 名前のないボタン・リンク（文字も aria-label もない）
+ *   - ラベルのない入力欄（<label for> / <label> で囲む / aria-label のどれもない）
+ *   - 見出しの段の飛ばし（h2 の次に h4 など）
+ *   - 同じ id が1ページに2つ以上
+ */
+function checkAccessibility(name, html, isNoindexPage) {
+  if (!/<html\b[^>]*\blang="[a-z-]+"/i.test(html)) addA11y("<html> に lang（言語）がありません", name);
+
+  const body = html.replace(/<head>[\s\S]*?<\/head>/, "").replace(/<script\b[\s\S]*?<\/script>/g, "");
+
+  for (const m of body.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)) {
+    if (!/\baria-label(ledby)?="[^"]+"/.test(m[1]) && !innerText(m[2])) addA11y("名前（文字・aria-label）のないボタンがあります", name);
+  }
+  for (const m of body.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+    if (/\baria-hidden="true"/.test(m[1]) || /\btabindex="-1"/.test(m[1])) continue;
+    if (!/\baria-label(ledby)?="[^"]+"/.test(m[1]) && !innerText(m[2]) && !/<img\b[^>]*\balt="[^"]+"/.test(m[2])) {
+      addA11y("名前（文字・aria-label）のないリンクがあります", name);
+    }
+  }
+
+  const labelFor = new Set([...body.matchAll(/<label\b[^>]*\bfor="([^"]+)"/g)].map((m) => m[1]));
+  for (const m of body.matchAll(/<(input|select|textarea)\b([^>]*)>/g)) {
+    const attrs = m[2];
+    if (/\btype="(hidden|submit|button|reset)"/.test(attrs)) continue;
+    if (/\bdisabled=""/.test(attrs) && /\btype="checkbox"/.test(attrs)) continue; // Markdown のチェックリスト（飾り）
+    if (/\baria-label(ledby)?="[^"]+"/.test(attrs)) continue;
+    const id = (attrs.match(/\bid="([^"]+)"/) || [])[1];
+    if (id && labelFor.has(id)) continue;
+    const before = body.slice(0, m.index);
+    if (before.lastIndexOf("<label") > before.lastIndexOf("</label>")) continue; // <label> の中にある
+    addA11y("ラベルのない入力欄があります", name);
+  }
+
+  if (!isNoindexPage) {
+    let prev = 0;
+    for (const m of body.matchAll(/<h([1-6])\b/g)) {
+      const level = Number(m[1]);
+      if (prev && level > prev + 1) {
+        addA11y("見出しの段が飛んでいます（例: h2 の次が h4）", name);
+        break;
+      }
+      prev = level;
+    }
+  }
+
+  const ids = [...body.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
+  if (dup.length) addA11y(`同じ id が1ページに2つ以上あります（${[...new Set(dup)].slice(0, 3).join(", ")}）`, name);
+}
 
 for (const file of htmlFiles) {
   const name = rel(file);
@@ -98,10 +165,17 @@ for (const file of htmlFiles) {
     }
   }
 
-  // <img> の alt
+  // <img> の alt と大きさ
   for (const img of html.match(/<img\b[^>]*>/g) || []) {
     if (!/\balt="/.test(img)) errors.push(`${name}: alt のない画像があります → ${img.slice(0, 80)}`);
+    if (!/\bwidth="/.test(img) || !/\bheight="/.test(img)) noSizeImages.add(`${name}`);
   }
+
+  // セキュリティ設定（CSP）
+  if (!/<meta http-equiv="Content-Security-Policy"/.test(html)) noCspPages.push(name);
+
+  // 見やすさ・使いやすさ（アクセシビリティ）
+  checkAccessibility(name, html, isNoindexPage);
 
   // リンク・読み込みファイル
   for (const m of html.matchAll(/<(a|link|script|img)\b[^>]*?\b(href|src)="([^"]+)"/g)) {
@@ -139,6 +213,18 @@ const company = read("company/index.html");
 if (contact.includes("info@example.com")) warnings.push("お問い合わせのメールアドレスが仮の info@example.com のままです（src/content/company-profile.js の email）。");
 if (contact.includes("03-0000-0000")) warnings.push("お問い合わせの電話番号が仮の 03-0000-0000 のままです（src/content/company-profile.js の phone）。");
 if (/サンプル/.test(company)) warnings.push("企業情報にサンプルの内容が残っています（src/content/company-profile.js と src/content/ja/company.js）。");
+
+const recruitApply = read("recruit/apply/index.html");
+if (recruitApply.includes("recruit@example.com")) warnings.push("応募メールの宛先が仮の recruit@example.com のままです（src/content/company-profile.js の recruitEmail）。");
+if (/（サンプル）|\(sample\)/.test(read("company/credentials/index.html"))) warnings.push("認定・資格・保険のページにサンプルの内容が残っています（src/content/ja/credentials.js と company-profile.js の securityLicense）。");
+if (read("estimate/index.html").includes("架空のサンプル")) warnings.push("警備料金シミュレーターの単価がサンプルのままです（src/content/pricing.js。書き換えたら src/content/ja/tools.js の notes の「架空のサンプル」の行も消す）。");
+
+for (const [kind, pages] of a11yProblems) {
+  const list = [...pages];
+  warnings.push(`[アクセシビリティ] ${kind}: ${list.slice(0, 5).join(", ")}${list.length > 5 ? ` ほか${list.length - 5}件` : ""}`);
+}
+if (noCspPages.length) warnings.push(`セキュリティ設定（CSP）のないページがあります: ${noCspPages.slice(0, 5).join(", ")}`);
+if (noSizeImages.size) warnings.push(`大きさ（width・height）のない画像があります。読み込んだときに文章がずれます。npm run images:lite を実行すると記事の画像に付きます: ${[...noSizeImages].slice(0, 5).join(", ")}`);
 
 if (h1Problems.length) warnings.push(`見出し（h1）が1つではないページがあります: ${h1Problems.slice(0, 5).join(", ")}${h1Problems.length > 5 ? " ほか" : ""}`);
 if (noSlashLinks.size) warnings.push(`末尾に「/」がないサイト内リンクがあります（転送が1回挟まります）: ${[...noSlashLinks].slice(0, 5).join(", ")}`);

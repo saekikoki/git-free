@@ -78,6 +78,8 @@ export default function RecruitContent() {
   const t = all.recruit;
   const [statRef, statVisible] = useReveal();
   const [valRef, valVisible] = useReveal();
+  // 「エントリーする」の行き先（廉価版は応募メールの作成ページ、フル版はお問い合わせ）
+  const entryPath = FEATURES.careerTools ? "/recruit/apply" : "/contact";
 
   // 職種の絞り込み（"" は「すべて」）
   const [category, setCategory] = useState("");
@@ -115,7 +117,7 @@ export default function RecruitContent() {
           <p className="corp-hero-eyebrow">{t.hero.eyebrow}</p>
           <h1 className="recruit-hero-title"><Lines text={t.hero.title} /></h1>
           <p className="recruit-hero-lead"><Lines text={t.hero.lead} /></p>
-          <Link to="/contact" className="hero-v2-btn hero-v2-btn-primary">{t.hero.button}</Link>
+          <Link to={entryPath} className="hero-v2-btn hero-v2-btn-primary">{t.hero.button}</Link>
         </div>
       </section>
 
@@ -268,13 +270,34 @@ export default function RecruitContent() {
         </div>
       </section>
 
+      {/* 応募の前に使えるツール（廉価版のみ） */}
+      {FEATURES.careerTools && t.tools && (
+        <section className="corp-section corp-section--gray">
+          <div className="corp-container">
+            <div className="corp-section-head">
+              <p className="corp-eyebrow">{t.tools.eyebrow}</p>
+              <h2 className="corp-h2">{t.tools.title}</h2>
+            </div>
+            <div className="tool-cards">
+              {t.tools.items.map((item) => (
+                <Link key={item.to} to={item.to} className="tool-card">
+                  <span className="tool-card-icon" aria-hidden="true">{item.icon}</span>
+                  <span className="tool-card-title">{item.title}</span>
+                  <span className="tool-card-text">{item.text}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* 8. エントリーCTA */}
       <section className="recruit-cta">
         <div className="corp-container">
           <h2 className="recruit-cta-title">{t.cta.title}</h2>
           <p className="recruit-cta-text">{t.cta.text}{FEATURES.faq && t.cta.faqText}</p>
           <div className="recruit-cta-actions">
-            <Link to="/contact" className="hero-v2-btn hero-v2-btn-primary">{t.cta.button}</Link>
+            <Link to={entryPath} className="hero-v2-btn hero-v2-btn-primary">{t.cta.button}</Link>
             {FEATURES.faq && (
               <Link to="/faq" className="hero-v2-btn hero-v2-btn-ghost">{t.cta.faq}</Link>
             )}

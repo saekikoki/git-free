@@ -114,17 +114,11 @@ fi
 
 # ---- 6. アップロード ----
 log "Step 6/6: ファイルをアップロード中..."
-# assets/ の JS・CSS はファイル名に中身のハッシュが付くので、長くキャッシュさせる。
-# 新しい HTML が参照するファイルが先に揃うよう、assets/ から先にアップロードする
-aws s3 sync dist-lite/assets "s3://${BUCKET}/assets" \
-  --cache-control "public, max-age=31536000, immutable"
-# HTML・sitemap.xml・RSS・画像などは、更新がすぐ届くようにキャッシュしない。
-# --delete: 消した記事のページなど、dist-lite にないファイルはバケットからも消す
-aws s3 sync dist-lite "s3://${BUCKET}" --delete --exclude "assets/*" \
-  --cache-control "no-cache"
-# 古い JS・CSS を最後に掃除する
-aws s3 sync dist-lite/assets "s3://${BUCKET}/assets" --delete \
-  --cache-control "public, max-age=31536000, immutable"
+# S3 はファイルを圧縮して送らないので、HTML・CSS・JS などを前もって圧縮してからアップロードする（表示速度の改善）。
+# 圧縮せずに送りたい場合は LITE_GZIP=false を付けて実行する。
+# 詳しくは infra/scripts/lib/upload-lite.sh を参照
+source "${SCRIPT_DIR}/lib/upload-lite.sh"
+upload_lite "$BUCKET" "$REGION" "${LITE_GZIP:-true}"
 
 log ""
 log "============================================"

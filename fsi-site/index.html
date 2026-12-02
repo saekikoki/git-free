@@ -7,6 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="施設警備・巡回警備・交通誘導警備・雑踏警備などを提供する警備会社の公式サイト。" data-pre />
     <meta name="theme-color" content="#0b2a42" />
+    <!-- 外部サイトへのリンクを開いたとき、こちらの URL のうちドメインだけを伝える -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <!--
@@ -22,11 +24,13 @@
       href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Noto+Sans+JP:wght@400;700;900&display=swap"
     />
     <link
+      id="webfont"
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Noto+Sans+JP:wght@400;700;900&display=swap"
       media="print"
-      onload="this.media='all'"
     />
+    <!-- 読み込みが終わったらフォントを使う（onload 属性ではなくスクリプトにしているのは、セキュリティ設定 CSP で許可しやすくするため） -->
+    <script>(function(l){if(!l)return;function on(){l.media="all"}if(l.sheet){on()}else{l.addEventListener("load",on)}})(document.getElementById("webfont"));</script>
     <noscript>
       <link
         rel="stylesheet"

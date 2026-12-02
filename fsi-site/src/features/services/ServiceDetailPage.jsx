@@ -14,6 +14,7 @@ import { localizePath, useLang } from "../../i18n/lang";
 import { useContent } from "../../content";
 import NotFoundPage from "../errors/NotFoundPage";
 import CaseCard from "../cases/CaseCard";
+import { FEATURES } from "@edition/config";
 
 export default function ServiceDetailPage() {
   const { slug } = useParams();
@@ -177,7 +178,13 @@ export default function ServiceDetailPage() {
         <div className="corp-container">
           <h2 className="recruit-cta-title">{L.ctaTitle}</h2>
           <p className="recruit-cta-text">{L.ctaText}</p>
-          <Link to="/contact" className="hero-v2-btn hero-v2-btn-primary">{L.ctaButton}</Link>
+          <div className="recruit-cta-actions">
+            <Link to="/contact" className="hero-v2-btn hero-v2-btn-primary">{L.ctaButton}</Link>
+            {/* 料金シミュレーター（廉価版のみ。この警備を選んだ状態で開く） */}
+            {FEATURES.tools && L.ctaEstimate && (
+              <Link to={`/estimate?service=${s.slug}`} className="hero-v2-btn hero-v2-btn-ghost">{L.ctaEstimate}</Link>
+            )}
+          </div>
         </div>
       </section>
     </div>

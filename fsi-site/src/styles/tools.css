@@ -1,0 +1,364 @@
+/* === お客様・採用向けのツール（廉価版）===
+ * 料金シミュレーター・診断・給与シミュレーター・応募メールの作成・資料ダウンロード・会社案内・
+ * 資格取得支援・認定ページ・用語集・職種の「1日の流れ」・トップの「お役立ちツール」
+ * ダークモードの色はこのファイルの最後にまとめている。
+ */
+
+/* ---- ツールの入口のカード（トップページ・採用情報）---- */
+.home-tools { padding: 72px 0; background: var(--color-bg); }
+.tool-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #e6edf2;
+  box-shadow: 0 6px 18px rgba(11, 60, 93, 0.06);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.tool-card:hover { transform: translateY(-3px); border-color: #2bb0d6; box-shadow: 0 14px 30px rgba(11, 60, 93, 0.12); }
+.tool-card-icon { font-size: 30px; }
+.tool-card-title { font-size: 17px; font-weight: 800; color: #0b3c5d; }
+.tool-card-text { font-size: 13px; line-height: 1.8; color: #55707f; }
+
+/* ---- 入力欄と結果の2列 ---- */
+.tool-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 32px; align-items: start; }
+.tool-h2 { margin: 0 0 18px; font-size: 20px; color: #0b3c5d; }
+.tool-form { display: flex; flex-direction: column; gap: 18px; }
+.tool-field { margin: 0; padding: 0; border: none; min-width: 0; }
+.tool-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; color: #1b3a4b; }
+.tool-input,
+.tool-number input {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 15px;
+  color: #1b3a4b;
+  background: #fff;
+  border: 1px solid #c9d6df;
+  border-radius: 10px;
+}
+textarea.tool-input { resize: vertical; }
+.tool-input:focus, .tool-number input:focus { outline: 2px solid var(--color-accent); outline-offset: 1px; border-color: transparent; }
+.tool-number { display: flex; align-items: center; gap: 8px; }
+.tool-number input { max-width: 140px; }
+.tool-unit { font-size: 14px; color: #55707f; white-space: nowrap; }
+.tool-hint { margin: 6px 0 0; font-size: 12px; line-height: 1.7; color: #5d7686; }
+.tool-hint-inline { font-size: 12px; color: #5d7686; }
+.tool-warn { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: #fff4e5; color: #8a4b00; font-size: 13px; }
+.tool-aside { margin: 0; font-size: 13px; color: #55707f; }
+.tool-aside a { color: #1a6f8f; font-weight: 700; text-decoration: underline; }
+.tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.tool-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tool-contact { margin-bottom: 16px; }
+
+/* ラジオボタン・チェックボックスは、押しやすいように枠全体を押せるようにする */
+.tool-radios { display: flex; flex-wrap: wrap; gap: 10px; }
+.tool-radios .tool-label { width: 100%; }
+.tool-radio,
+.tool-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid #c9d6df;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+.tool-radio.is-checked { border-color: #2bb0d6; background: #eaf6fb; font-weight: 700; }
+.tool-radio input, .tool-check input { accent-color: #1a8cb0; width: 18px; height: 18px; margin: 0; }
+.tool-checks { display: flex; flex-wrap: wrap; gap: 10px; }
+.tool-check { align-self: end; }
+fieldset.tool-field > .tool-check { margin: 6px 10px 0 0; }
+
+/* 結果 */
+.tool-result {
+  position: sticky;
+  top: 96px;
+  padding: 28px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #0b2a42, #123a5c);
+  color: #fff;
+  box-shadow: 0 18px 44px rgba(11, 60, 93, 0.25);
+}
+.tool-result .tool-h2 { color: #fff; }
+.tool-result-total { display: flex; flex-direction: column; gap: 4px; margin: 0 0 18px; }
+.tool-result-label { font-size: 13px; color: #a9c6d8; }
+.tool-result-value { font-family: var(--font-heading); font-size: clamp(30px, 4vw, 40px); font-weight: 800; letter-spacing: 0.02em; }
+.tool-result-rows { margin: 0 0 16px; padding: 0; border-top: 1px solid rgba(255, 255, 255, 0.15); }
+.tool-result-rows div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.15); font-size: 14px; }
+.tool-result-rows dt { color: #c9dbe6; }
+.tool-result-rows dd { margin: 0; font-weight: 700; text-align: right; }
+.tool-result-empty { margin: 0 0 16px; color: #c9dbe6; font-size: 14px; line-height: 1.8; }
+.tool-notes { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.8; color: #a9c6d8; }
+.tool-result .tool-warn { background: rgba(255, 196, 0, 0.15); color: #ffe08a; }
+.tool-result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.tool-result-actions .contact-mail-btn { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+
+/* ---- メールの下書き ---- */
+.mail-composer { margin-top: 20px; padding: 24px; border-radius: 16px; background: #fff; border: 1px solid #e6edf2; }
+.mail-composer-head { margin: 0 0 12px; font-size: 14px; }
+.mail-composer-head div { display: flex; gap: 12px; padding: 6px 0; border-bottom: 1px dashed #e6edf2; }
+.mail-composer-head dt { min-width: 4em; color: #5d7686; font-weight: 700; }
+.mail-composer-head dd { margin: 0; color: #1b3a4b; word-break: break-all; }
+.mail-composer-label { display: block; margin: 12px 0 6px; font-size: 13px; font-weight: 700; color: #5d7686; }
+.mail-composer-body {
+  width: 100%;
+  padding: 12px;
+  font: 13px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans JP", monospace;
+  color: #1b3a4b;
+  background: #f5f8fa;
+  border: 1px solid #e6edf2;
+  border-radius: 10px;
+  resize: vertical;
+}
+.mail-composer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+.mail-composer-note { margin: 12px 0 0; font-size: 12px; color: #5d7686; line-height: 1.7; }
+.hero-v2-btn.is-disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+
+/* ---- 診断 ---- */
+.quiz, .quiz-result-wrap { outline: none; }
+.quiz-progress { margin: 0 0 8px; font-family: var(--font-heading); font-weight: 700; color: #1a6f8f; }
+.quiz-bar { height: 6px; border-radius: 3px; background: #e6edf2; overflow: hidden; margin-bottom: 24px; }
+.quiz-bar span { display: block; height: 100%; background: linear-gradient(90deg, #2bb0d6, #0b3c5d); transition: width 0.3s; }
+.quiz-question { margin: 0; padding: 0; border: none; }
+.quiz-q { margin-bottom: 18px; font-size: clamp(20px, 3vw, 26px); font-weight: 800; color: #0b3c5d; }
+.quiz-options { display: grid; gap: 12px; }
+.quiz-option {
+  padding: 18px 22px;
+  text-align: left;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1b3a4b;
+  background: #fff;
+  border: 2px solid #e6edf2;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+}
+.quiz-option:hover, .quiz-option:focus-visible { border-color: #2bb0d6; background: #f2fafd; }
+.quiz-option:active { transform: scale(0.99); }
+.quiz-back { margin-top: 20px; padding: 8px 0; font: inherit; font-size: 14px; color: #1a6f8f; background: none; border: none; text-decoration: underline; cursor: pointer; }
+.quiz-result .corp-h2 { margin-bottom: 20px; }
+.quiz-result-card {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 20px;
+  padding: 28px;
+  border-radius: 18px;
+  background: #fff;
+  border: 2px solid #2bb0d6;
+  box-shadow: 0 14px 34px rgba(11, 60, 93, 0.12);
+  animation: quiz-pop 0.4s ease;
+}
+.quiz-result-icon { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 18px; background: #eaf6fb; font-size: 36px; }
+.quiz-result-title { margin: 4px 0 8px; font-size: 22px; color: #0b3c5d; }
+.quiz-result-text { margin: 0 0 16px; font-size: 14px; line-height: 1.9; color: #3b4956; }
+.quiz-result-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.quiz-second-heading { margin: 32px 0 12px; font-size: 17px; color: #1b3a4b; }
+.quiz-second { max-width: 100%; }
+@keyframes quiz-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* ---- 資料ダウンロード ---- */
+.dl-list { list-style: none; margin: 0 0 32px; padding: 0; display: grid; gap: 16px; }
+.dl-item {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 24px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #e6edf2;
+}
+.dl-icon { font-size: 34px; text-align: center; }
+.dl-title { margin: 0 0 4px; font-size: 17px; color: #0b3c5d; }
+.dl-format { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #fdecea; color: #b3261e; font-size: 11px; font-weight: 700; vertical-align: middle; }
+.dl-text { margin: 0; font-size: 13px; line-height: 1.8; color: #55707f; }
+
+/* ---- 会社案内（印刷用）---- */
+.brochure-toolbar { padding: 20px 0; background: #f5f8fa; }
+.brochure-toolbar .corp-container { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.brochure { max-width: 860px; margin: 40px auto 80px; padding: 48px; background: #fff; border: 1px solid #e6edf2; border-radius: 4px; box-shadow: 0 10px 30px rgba(11, 60, 93, 0.08); }
+.brochure-head { padding-bottom: 24px; margin-bottom: 28px; border-bottom: 4px solid #0b3c5d; }
+.brochure-eyebrow { margin: 0; font-family: var(--font-heading); font-size: 12px; letter-spacing: 0.2em; color: #1a6f8f; }
+.brochure-logo { margin: 8px 0 0; font-family: var(--font-heading); font-size: 26px; font-weight: 800; color: #0b3c5d; }
+.brochure-logo span { color: #2bb0d6; }
+.brochure-title { margin: 6px 0; font-size: 22px; color: #1b3a4b; }
+.brochure-tagline { margin: 0; color: #55707f; }
+.brochure-section { margin-bottom: 28px; break-inside: avoid; }
+.brochure-h2 { margin: 0 0 12px; padding-left: 10px; border-left: 4px solid #2bb0d6; font-size: 17px; color: #0b3c5d; }
+.brochure-table { margin: 0; }
+.brochure-table div { display: grid; grid-template-columns: 9em 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e6edf2; font-size: 14px; }
+.brochure-table dt { font-weight: 700; color: #1b3a4b; }
+.brochure-table dd { margin: 0; color: #3b4956; }
+.brochure-services { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+.brochure-services li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-bottom: 1px solid #e6edf2; }
+.brochure-service-title { font-weight: 700; color: #0b3c5d; }
+.brochure-service-text { font-size: 12px; line-height: 1.7; color: #55707f; }
+.brochure-text { margin: 0 0 8px; font-size: 14px; color: #3b4956; }
+.brochure-areas { margin: 0; padding-left: 18px; font-size: 14px; color: #3b4956; }
+
+/* ---- 職種の「1日の流れ」---- */
+.day-flow { list-style: none; margin: 0; padding: 0; position: relative; }
+.day-flow::before { content: ""; position: absolute; left: 44px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(#2bb0d6, #0b3c5d); }
+.day-flow-item { display: grid; grid-template-columns: 90px 1fr; gap: 16px; padding: 10px 0; position: relative; }
+.day-flow-time {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  min-width: 64px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #0b3c5d;
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+.day-flow-title { margin: 2px 0 2px; font-weight: 700; color: #1b3a4b; }
+.day-flow-text { margin: 0; font-size: 13px; line-height: 1.8; color: #55707f; }
+
+/* ---- 資格取得支援 ---- */
+.qual-list { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 12px; }
+.qual-item { padding: 18px 22px; border-radius: 14px; background: #fff; border: 1px solid #e6edf2; }
+.qual-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.qual-name { margin: 0; font-size: 16px; color: #0b3c5d; }
+.qual-badge { padding: 2px 10px; border-radius: 999px; background: #e7f6ee; color: #11704a; font-size: 11px; font-weight: 700; }
+.qual-text { margin: 6px 0 0; font-size: 13px; line-height: 1.8; color: #55707f; }
+.qual-how { counter-reset: how; }
+.qual-note { margin-top: 16px; text-align: center; }
+
+/* ---- 認定・資格・保険 ---- */
+.cred-asof { margin: 0 0 8px; text-align: right; font-size: 12px; color: #5d7686; }
+.cred-license { display: flex; gap: 18px; align-items: center; padding: 22px 24px; border-radius: 16px; background: linear-gradient(135deg, #eaf6fb, #f5f9fc); border: 1px solid #cfe7f1; }
+.cred-license-icon { font-size: 40px; }
+.cred-license-number { margin: 0 0 4px; font-size: 17px; font-weight: 800; color: #0b3c5d; }
+.cred-license-text { margin: 0; font-size: 13px; color: #55707f; }
+.cred-table-wrap { overflow-x: auto; }
+.cred-table { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; }
+.cred-table th, .cred-table td { padding: 12px 14px; border-bottom: 1px solid #e6edf2; text-align: left; vertical-align: top; }
+.cred-table thead th { background: #0b3c5d; color: #fff; font-size: 13px; }
+.cred-table tbody th { color: #1b3a4b; font-weight: 700; }
+.cred-table td { color: #3b4956; }
+.cred-actions { justify-content: flex-start; margin-top: 16px; }
+.corp-profile-more { margin: 16px 0 0; text-align: right; font-size: 14px; }
+.corp-profile-more a { color: #1a6f8f; font-weight: 700; text-decoration: underline; }
+
+/* ---- 用語集 ---- */
+.glossary-filter { margin-bottom: 20px; }
+.glossary-filter .tool-input { max-width: 420px; }
+.glossary-list { margin: 0; display: grid; gap: 12px; }
+.glossary-item { padding: 18px 22px; border-radius: 14px; background: #fff; border: 1px solid #e6edf2; }
+.glossary-item dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+.glossary-term { font-size: 17px; font-weight: 800; color: #0b3c5d; text-decoration: underline; text-decoration-color: rgba(43, 176, 214, 0.5); text-underline-offset: 4px; }
+.glossary-reading { font-size: 12px; color: #5d7686; }
+.glossary-item dd { margin: 0; font-size: 14px; line-height: 1.8; color: #3b4956; }
+.glossary-hero-reading { margin: 0 0 8px; color: #a9c6d8; font-size: 14px; }
+.glossary-note { margin: 20px 0; padding: 12px 16px; border-radius: 10px; background: #f5f8fa; font-size: 12px; color: #5d7686; }
+
+/* ---- スマートフォン ---- */
+@media (max-width: 900px) {
+  .tool-layout { grid-template-columns: 1fr; }
+  .tool-result { position: static; }
+}
+@media (max-width: 600px) {
+  .tool-grid, .tool-grid--3 { grid-template-columns: 1fr; }
+  .quiz-result-card { grid-template-columns: 1fr; }
+  .dl-item { grid-template-columns: 1fr; text-align: left; }
+  .dl-icon { text-align: left; }
+  .brochure { padding: 24px; margin: 20px 12px 60px; }
+  .brochure-services { grid-template-columns: 1fr; }
+  .brochure-table div { grid-template-columns: 1fr; gap: 2px; }
+  .day-flow::before { left: 36px; }
+  .day-flow-item { grid-template-columns: 74px 1fr; gap: 10px; }
+}
+
+/* ---- 印刷: 会社案内は紙1〜2枚に収まるように ---- */
+@media print {
+  .brochure-page .corp-breadcrumb, .brochure-toolbar { display: none !important; }
+  .brochure { margin: 0; padding: 0; border: none; box-shadow: none; max-width: none; }
+  .brochure-page ~ .site-footer, .brochure-page + .site-footer { display: none; }
+  .tool-result { position: static; background: #fff !important; color: #000 !important; border: 1px solid #999; }
+  .tool-result * { color: #000 !important; }
+  .mail-composer-actions, .quiz-back { display: none !important; }
+}
+
+/* ---- ダークモード ---- */
+[data-theme="dark"] .home-tools { background: var(--color-bg); }
+[data-theme="dark"] .tool-card,
+[data-theme="dark"] .mail-composer,
+[data-theme="dark"] .quiz-option,
+[data-theme="dark"] .quiz-result-card,
+[data-theme="dark"] .dl-item,
+[data-theme="dark"] .qual-item,
+[data-theme="dark"] .glossary-item,
+[data-theme="dark"] .tool-radio,
+[data-theme="dark"] .tool-check,
+[data-theme="dark"] .cred-table {
+  background: var(--dm-surface);
+  border-color: var(--color-border);
+}
+[data-theme="dark"] .tool-input,
+[data-theme="dark"] .tool-number input,
+[data-theme="dark"] .mail-composer-body {
+  background: var(--dm-surface-2);
+  border-color: var(--color-border);
+  color: var(--dm-text);
+}
+[data-theme="dark"] .tool-card-title,
+[data-theme="dark"] .tool-h2,
+[data-theme="dark"] .tool-label,
+[data-theme="dark"] .quiz-q,
+[data-theme="dark"] .quiz-option,
+[data-theme="dark"] .quiz-result-title,
+[data-theme="dark"] .quiz-second-heading,
+[data-theme="dark"] .dl-title,
+[data-theme="dark"] .qual-name,
+[data-theme="dark"] .glossary-term,
+[data-theme="dark"] .day-flow-title,
+[data-theme="dark"] .cred-license-number,
+[data-theme="dark"] .cred-table tbody th,
+[data-theme="dark"] .mail-composer-head dd {
+  color: var(--dm-heading);
+}
+[data-theme="dark"] .tool-card-text,
+[data-theme="dark"] .tool-hint,
+[data-theme="dark"] .tool-hint-inline,
+[data-theme="dark"] .tool-unit,
+[data-theme="dark"] .tool-aside,
+[data-theme="dark"] .quiz-result-text,
+[data-theme="dark"] .dl-text,
+[data-theme="dark"] .qual-text,
+[data-theme="dark"] .glossary-item dd,
+[data-theme="dark"] .day-flow-text,
+[data-theme="dark"] .cred-table td,
+[data-theme="dark"] .cred-license-text,
+[data-theme="dark"] .mail-composer-note,
+[data-theme="dark"] .mail-composer-head dt {
+  color: var(--dm-muted);
+}
+[data-theme="dark"] .tool-radio.is-checked,
+[data-theme="dark"] .quiz-option:hover,
+[data-theme="dark"] .quiz-result-icon,
+[data-theme="dark"] .cred-license,
+[data-theme="dark"] .glossary-note,
+[data-theme="dark"] .brochure-toolbar {
+  background: var(--dm-surface-2);
+  border-color: var(--color-border);
+}
+[data-theme="dark"] .quiz-back,
+[data-theme="dark"] .tool-aside a,
+[data-theme="dark"] .corp-profile-more a,
+[data-theme="dark"] .quiz-progress {
+  color: var(--dm-accent);
+}
+[data-theme="dark"] .tool-warn { background: rgba(255, 196, 0, 0.12); color: #ffd36b; }
+/* 会社案内は印刷用なので、ダークモードでも白い紙のまま */
+[data-theme="dark"] .brochure { background: #fff; color: #1b3a4b; }

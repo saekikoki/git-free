@@ -41,6 +41,8 @@ export default {
   profile: {
     eyebrow: "CORPORATE PROFILE",
     title: "会社概要",
+    // 認定・資格・保険のページへのリンク（廉価版のみ表示）
+    credentialsLink: "警備業の認定・有資格者・加入保険を見る",
     rows: [
       { label: "会社名", value: `${P.legalName.ja}（${P.legalName.en}）` },
       { label: "本社所在地", value: formatAddress(P, "ja") },

@@ -19,17 +19,23 @@ import LazyPage from "./LazyPage";
 import { PAGE_PATHS, enPath } from "./routes";
 import { PAGE_ENTRIES } from "./pageEntries";
 import { FEATURES } from "./config";
+import AnnouncementBar from "./AnnouncementBar";
+import MobileCtaBar from "./MobileCtaBar";
+import { useViewTransitionCommit } from "../../components/layout/viewTransition";
 
 // オフにした機能（config.js の FEATURES）のページは作らない
 const pages = PAGE_PATHS.filter((p) => !p.feature || FEATURES[p.feature]);
 
 export default function App() {
   useLitePageEffects();
+  useViewTransitionCommit();
 
   return (
     <>
       <ScrollToTop />
       <Header />
+      {/* お知らせはヘッダーの下に出す（キーボード操作で「本文へ移動」が最初に来るように） */}
+      {FEATURES.announcements && <AnnouncementBar />}
       <main id="main">
         <Routes>
           {pages.map(({ path, props, content }) => (
@@ -44,6 +50,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      {FEATURES.mobileCta && <MobileCtaBar />}
     </>
   );
 }

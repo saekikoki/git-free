@@ -1,0 +1,85 @@
+/* === 対応エリア（/areas/。廉価版）=== */
+.areas-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.areas-map { position: sticky; top: 96px; }
+
+/* タイル型の日本地図（JapanTileMap.jsx） */
+.jp-map { width: 100%; height: auto; display: block; }
+.jp-tile rect { fill: #e3e9ee; transition: fill 0.2s, transform 0.2s; }
+.jp-tile text { fill: #8a9aa8; font-size: 12px; font-weight: 700; pointer-events: none; }
+.jp-tile text.is-long { font-size: 10px; }
+.jp-tile--partial rect { fill: #bfe6f3; }
+.jp-tile--partial text { fill: #2b6f88; }
+.jp-tile--page rect { fill: #0b3c5d; }
+.jp-tile--page text { fill: #fff; }
+a.jp-tile { cursor: pointer; }
+a.jp-tile:hover rect, a.jp-tile:focus-visible rect { fill: #2bb0d6; }
+a.jp-tile:focus-visible { outline: none; }
+a.jp-tile:focus-visible rect { stroke: #f5b800; stroke-width: 3; }
+.jp-tile.is-current rect { fill: #2bb0d6; }
+
+/* 凡例 */
+.jp-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 16px; margin: 12px 0 0; padding: 0; font-size: 13px; color: #3b4956; }
+.jp-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.jp-legend-mark { width: 16px; height: 16px; border-radius: 4px; background: #e3e9ee; }
+.jp-legend-mark.jp-tile--page { background: #0b3c5d; }
+.jp-legend-mark.jp-tile--partial { background: #bfe6f3; }
+
+/* 地域のカード */
+.areas-list { display: grid; gap: 14px; }
+.area-card {
+  position: relative;
+  padding: 22px 24px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #e6edf2;
+  box-shadow: 0 6px 18px rgba(11, 60, 93, 0.06);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.area-card:hover { transform: translateY(-2px); border-color: #2bb0d6; box-shadow: 0 12px 28px rgba(11, 60, 93, 0.12); }
+.area-card:focus-within { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.area-card-title { margin: 0 0 4px; font-size: 19px; color: #0b3c5d; }
+.area-card-title a { color: inherit; }
+.area-card-title a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.area-card-office { margin: 0 0 8px; font-size: 12px; color: #5d7686; }
+.area-card-text { margin: 0 0 8px; font-size: 14px; line-height: 1.8; color: #3b4956; }
+.area-partial { padding: 18px 22px; border-radius: 14px; background: #f5f8fa; font-size: 14px; line-height: 1.8; color: #3b4956; }
+.area-partial-title { margin: 0 0 6px; font-size: 15px; color: #1b3a4b; }
+.area-partial p { margin: 0; }
+
+/* 地域ごとのページ */
+.area-overview { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr); gap: 32px; align-items: start; }
+.area-cities { margin: 0; padding-left: 18px; }
+.area-cities li { line-height: 1.9; }
+.area-mini-map { padding: 16px; border-radius: 16px; background: #f5f8fa; }
+
+@media (max-width: 900px) {
+  .areas-layout, .area-overview { grid-template-columns: 1fr; }
+  .areas-map { position: static; }
+}
+
+@media print {
+  .areas-map, .area-mini-map { break-inside: avoid; }
+  .jp-tile--page rect { fill: #333 !important; }
+}
+
+/* ダークモード */
+[data-theme="dark"] .jp-tile rect { fill: #24384d; }
+[data-theme="dark"] .jp-tile text { fill: #7f93a5; }
+[data-theme="dark"] .jp-tile--partial rect { fill: #1e5a73; }
+[data-theme="dark"] .jp-tile--partial text { fill: #bfe6f3; }
+[data-theme="dark"] .jp-tile--page rect { fill: #2b8fb3; }
+[data-theme="dark"] .jp-tile--page text { fill: #fff; }
+[data-theme="dark"] a.jp-tile:hover rect,
+[data-theme="dark"] .jp-tile.is-current rect { fill: #6fd0ec; }
+[data-theme="dark"] .jp-legend { color: var(--dm-text); }
+[data-theme="dark"] .jp-legend-mark { background: #24384d; }
+[data-theme="dark"] .jp-legend-mark.jp-tile--page { background: #2b8fb3; }
+[data-theme="dark"] .jp-legend-mark.jp-tile--partial { background: #1e5a73; }
+[data-theme="dark"] .area-card { background: var(--dm-surface); border-color: var(--color-border); }
+[data-theme="dark"] .area-card-title { color: var(--dm-heading); }
+[data-theme="dark"] .area-card-text,
+[data-theme="dark"] .area-partial { color: var(--dm-text); }
+[data-theme="dark"] .area-card-office { color: var(--dm-muted); }
+[data-theme="dark"] .area-partial,
+[data-theme="dark"] .area-mini-map { background: var(--dm-surface-2); }
+[data-theme="dark"] .area-partial-title { color: var(--dm-heading); }

@@ -15,6 +15,7 @@ import { useContent } from "../../content";
 import { formatAddress } from "../../content/company-profile";
 import { formatNewsDate } from "../news/newsUtils";
 import NotFoundPage from "../errors/NotFoundPage";
+import { FEATURES } from "@edition/config";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -92,6 +93,24 @@ export default function JobDetailPage() {
             </>
           )}
 
+          {job.dayFlow?.length > 0 && D.dayFlow && (
+            <>
+              <h2 className="case-h2">{D.dayFlow}</h2>
+              <ol className="day-flow">
+                {job.dayFlow.map((f) => (
+                  <li key={f.time} className="day-flow-item">
+                    <span className="day-flow-time">{f.time}</span>
+                    <div className="day-flow-body">
+                      <p className="day-flow-title">{f.title}</p>
+                      {f.text && <p className="day-flow-text">{f.text}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <p className="tool-hint">{D.dayFlowNote}</p>
+            </>
+          )}
+
           <h2 className="case-h2">{D.conditions}</h2>
           <dl className="corp-profile">
             {rows.map((row) => (
@@ -104,8 +123,21 @@ export default function JobDetailPage() {
 
           <div className="job-apply">
             <h2 className="job-apply-title">{D.applyTitle}</h2>
-            <p>{D.applyText}</p>
-            <Link to="/contact" className="hero-v2-btn hero-v2-btn-primary">{D.applyButton}</Link>
+            {/* 廉価版は応募メールの作成ページへ（職種を選んだ状態で開く）。フル版はお問い合わせへ */}
+            {FEATURES.careerTools ? (
+              <>
+                <p>{D.applyMailText}</p>
+                <div className="recruit-cta-actions">
+                  <Link to={`/recruit/apply?job=${job.slug}`} className="hero-v2-btn hero-v2-btn-primary">{D.applyMailButton}</Link>
+                  <Link to="/recruit/salary" className="contact-mail-btn">{D.salaryLink}</Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <p>{D.applyText}</p>
+                <Link to="/contact" className="hero-v2-btn hero-v2-btn-primary">{D.applyButton}</Link>
+              </>
+            )}
           </div>
         </div>
       </section>

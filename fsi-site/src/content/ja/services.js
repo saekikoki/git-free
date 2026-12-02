@@ -29,6 +29,7 @@ export default {
     ctaTitle: "警備のご相談は、お気軽にどうぞ",
     ctaText: "現場の確認とお見積もりは無料です。短期・スポットのご依頼も承ります。",
     ctaButton: "お問い合わせ",
+    ctaEstimate: "料金の目安を計算する",
   },
 
   items: [

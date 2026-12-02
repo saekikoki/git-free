@@ -128,3 +128,17 @@ npm run build:aws # AWS向けビルド
 - 英語版のない記事は `/en/` ページを作らない（一覧から日本語ページへリンク、hreflang も出さない）
 - 404.html は `#root[data-path]` で別URL用と判定して hydrate せず createRoot（React #418 対策）
 - 追加ページ: /services/, /services/:slug/, /cases/, /cases/:slug/, /recruit/jobs/:slug/（JobPosting）, /columns/
+
+サンプル会社は警備会社「FSI-STYLE SECURITY」（6事業: 施設・巡回・保安・交通誘導・雑踏・駐車場警備）。
+
+廉価版の便利機能（2026-07、FEATURES で個別にオン/オフ）:
+- tools: /estimate（単価は `src/content/pricing.js`、計算 `features/tools/estimate.js`、`?service=` で初期選択）, /diagnosis（`features/tools/Quiz.jsx` 共通）, /downloads（`editions/lite/downloads/*.pdf` を glob）, /brochure（印刷用）
+- careerTools: /recruit/salary, /recruit/apply（`?job=`、宛先 profile.recruitEmail）, /recruit/diagnosis, /recruit/qualifications。職種に dayFlow
+- areas（/areas, /areas/:slug、タイル地図 `features/areas/japanTiles.js`）, glossary（/glossary/:slug、DefinedTerm）, credentials（/company/credentials）
+- controlCenter（トップ、時刻ベースの見本の数値）, mobileCta, announcements（`editions/lite/announcements.js`、`today.js` の useToday で SSR はビルド日）, viewTransitions（LocalizedLink → `components/layout/viewTransition.js`）, pwa（prerender が manifest.webmanifest・sw.js を生成、/offline）
+- メール下書きは mailto（`features/tools/MailComposer.jsx`）。サーバー送信なし
+- CSP は prerender.mjs がインライン script の sha256 を計算して meta で挿入（追加ドメインは config.js の CSP_EXTRA）
+- 下書き `draft: true`・予約公開（未来の date）は markdown.mjs で null 化（dev では表示）。lite-deploy.yml は毎朝 21:00 UTC に再ビルド
+- S3 版デプロイは `infra/scripts/lib/upload-lite.sh` が `scripts/lite/precompress.mjs` で gzip（404.html 以外）して Content-Encoding 付きでアップロード
+- 画像最適化 `npm run images:lite`（sharp 任意、`src/editions/lite/data/images.json`）
+- 文字サイズ: `<html data-font="l|xl">` + body zoom（site-ui.css）。setState-in-effect / refs の lint に注意（描画中に state を合わせる書き方を使う）

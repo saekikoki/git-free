@@ -69,6 +69,11 @@ export default {
       otherJobs: "Other open positions",
       notFound: "This position is closed, or the URL is incorrect.",
       employmentTypes: { FULL_TIME: "Full-time", PART_TIME: "Part-time", CONTRACTOR: "Contract", INTERN: "Internship" },
+      dayFlow: "A day in this job",
+      dayFlowNote: "An example schedule. It varies by site and shift pattern.",
+      applyMailText: "Choose the position and your preferences to create a draft application email.",
+      applyMailButton: "Create an application email",
+      salaryLink: "Estimate the pay",
     },
     items: [
       {
@@ -88,6 +93,14 @@ export default {
         ],
         requirements: ["Not disqualified under the Security Business Act", "Courteous and able to work in a team"],
         preferred: ["Facility security qualifications", "Customer service or reception experience", "Disaster-prevention center or fire prevention qualifications"],
+        dayFlow: [
+          { time: "8:30", title: "Start and handover", text: "Receive notes on the previous night from the night-shift guard." },
+          { time: "9:00", title: "Reception and access control", text: "Greet visitors and check entry passes." },
+          { time: "11:00", title: "Building patrol", text: "Check locks, fire hazards and equipment along a set route." },
+          { time: "12:00", title: "Break", text: "Take breaks in turns." },
+          { time: "14:00", title: "Control room duties", text: "Monitor security cameras and fire panels and respond to alarms." },
+          { time: "17:00", title: "Daily report and handover", text: "Record the day's events and hand over to the night shift." },
+        ],
       },
       {
         slug: "patrol-guard",
@@ -106,6 +119,14 @@ export default {
         ],
         requirements: ["Standard driver's license (automatic transmission is fine)", "Not disqualified under the Security Business Act"],
         preferred: ["Night work experience", "Security or crime-prevention work experience"],
+        dayFlow: [
+          { time: "21:00", title: "Start and vehicle check", text: "Check the vehicle and radio and confirm the night's route." },
+          { time: "22:00", title: "First round", text: "Visit each facility and check locks, fire hazards and intruders." },
+          { time: "0:00", title: "Check-in with control", text: "Report the results and receive the next instructions." },
+          { time: "2:00", title: "Break and rest", text: "Take breaks and rest at set times, in turns." },
+          { time: "4:00", title: "Second round", text: "Check the facilities again before dawn." },
+          { time: "7:00", title: "Report and finish", text: "Complete the report with photos and finish the shift." },
+        ],
       },
       {
         slug: "traffic-crowd-guard",
@@ -124,6 +145,14 @@ export default {
         ],
         requirements: ["Not disqualified under the Security Business Act", "Able to work outdoors"],
         preferred: ["Traffic and crowd control qualifications", "Event staff experience"],
+        dayFlow: [
+          { time: "7:30", title: "Gather on site and briefing", text: "Confirm the work, guiding positions and signals." },
+          { time: "8:00", title: "Start traffic control", text: "Safely guide construction vehicles and pedestrians." },
+          { time: "10:00", title: "Breaks in turns", text: "Rotate with colleagues and drink water regularly." },
+          { time: "12:00", title: "Lunch break", text: "Break together with the construction lunch break." },
+          { time: "13:00", title: "Afternoon guidance", text: "Adjust positions as traffic changes." },
+          { time: "17:00", title: "Clear up and report", text: "Put away traffic cones and report on the day." },
+        ],
       },
       {
         slug: "control-center-operator",
@@ -142,6 +171,14 @@ export default {
         ],
         requirements: ["Basic PC skills (documents and email)", "Able to communicate accurately and calmly"],
         preferred: ["Experience in security, disaster prevention or call centers", "Experience using radios"],
+        dayFlow: [
+          { time: "8:45", title: "Handover", text: "Receive the night's events and open cases from the night operator." },
+          { time: "9:00", title: "Scheduled check-ins", text: "Receive and record check-ins from guards at each site." },
+          { time: "12:00", title: "Break", text: "Take breaks in turns so the center is always staffed." },
+          { time: "13:00", title: "Shift coordination", text: "Arrange replacement guards when a site is short-staffed." },
+          { time: "15:00", title: "Alarm response drill", text: "Review the dispatch procedure for alarms as a team." },
+          { time: "17:30", title: "Records and handover", text: "Organize the day's records and hand over to the night operator." },
+        ],
       },
       {
         slug: "training-instructor",
@@ -160,6 +197,14 @@ export default {
         ],
         requirements: ["Security guard training manager qualification (or willingness to obtain it)", "Enjoys teaching others"],
         preferred: ["3+ years of practical security experience", "Experience in training or education"],
+        dayFlow: [
+          { time: "9:00", title: "Start and preparation", text: "Prepare materials and equipment for practical training." },
+          { time: "10:00", title: "New-guard training lecture", text: "Teach the Security Business Act and the basics of the job." },
+          { time: "12:00", title: "Break", text: "" },
+          { time: "13:00", title: "Practical training", text: "Practice guiding signals and radio use." },
+          { time: "15:00", title: "On-site coaching", text: "Visit sites, observe guards and give advice." },
+          { time: "17:00", title: "Training records", text: "Compile training records as required by law." },
+        ],
       },
       {
         slug: "administration",
@@ -174,6 +219,14 @@ export default {
         responsibilities: ["Attendance management and payroll for guards", "Recruiting administration and onboarding", "Manage contracts and invoices"],
         requirements: ["2+ years of experience in general affairs, HR or accounting", "Basic PC skills such as spreadsheets"],
         preferred: ["Back-office experience in security or service industries", "Knowledge of social insurance and labor management"],
+        dayFlow: [
+          { time: "9:00", title: "Start and email", text: "Check messages from sites and business partners." },
+          { time: "9:30", title: "Attendance check", text: "Check and total the guards' work records." },
+          { time: "12:00", title: "Break", text: "" },
+          { time: "13:00", title: "Recruiting administration", text: "Schedule interviews and handle onboarding." },
+          { time: "15:00", title: "Contracts and invoices", text: "Review client contracts and monthly invoices." },
+          { time: "17:30", title: "Finish", text: "" },
+        ],
       },
     ],
   },
@@ -236,6 +289,17 @@ export default {
       { step: "02", title: "Document screening", desc: "We review your resume", duration: "About 1 week" },
       { step: "03", title: "Interviews (1-2)", desc: "Meet site managers and HR. Site visits available", duration: "About 1-2 weeks" },
       { step: "04", title: "Offer & initial training", desc: "After joining, you complete the legally required initial training before being assigned to a site", duration: "After joining" },
+    ],
+  },
+
+  tools: {
+    eyebrow: "CAREER TOOLS",
+    title: "Before you apply",
+    items: [
+      { to: "/recruit/diagnosis", icon: "🧭", title: "Career Match", text: "Four questions to find the position that suits you" },
+      { to: "/recruit/salary", icon: "💴", title: "Salary Simulator", text: "Estimate monthly pay from day and night shifts" },
+      { to: "/recruit/qualifications", icon: "🎓", title: "Certification Support", text: "We cover costs and pay allowances for certifications" },
+      { to: "/recruit/apply", icon: "✉️", title: "Application Email", text: "Create an application email in a few clicks" },
     ],
   },
 
