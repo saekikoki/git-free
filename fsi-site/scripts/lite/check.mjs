@@ -22,6 +22,7 @@
  *   - アクセシビリティ（名前のないボタン・リンク、ラベルのない入力欄、見出しの段の飛ばし、重複した id）
  *   - セキュリティ設定（CSP）のないページ、大きさ（width・height）のない画像
  *   - 応募メールの宛先・認定情報・料金の単価がサンプルのまま
+ *   - 【エラー】年収・月給・年俸の記載（サイトの規則: 日給制。記事の本文も含む）
  *
  * --strict を付けると、【注意】もエラーとして扱う。
  */
@@ -141,6 +142,10 @@ for (const file of htmlFiles) {
   const html = fs.readFileSync(file, "utf8");
   const isNoindexPage = /<meta[^>]*name="robots"[^>]*content="noindex"/.test(html);
 
+  // ★ サイト全体の規則: このサイトは日給制。年収・月給・年俸は、どのページにも書かない（記事の本文も含む）
+  const payWord = html.match(/年収|年俸|月給|annual (?:salary|income|pay)|yearly (?:salary|income|pay)|monthly salary/i);
+  if (payWord) errors.push(`${name}: 「${payWord[0]}」と書かれています。このサイトは日給制なので、年収・月給は載せません（日給で書いてください）`);
+
   // タイトル・説明文
   const title = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/) || [])[1]?.trim();
   const desc = (html.match(/<meta[^>]*name="description"[^>]*content="([^"]*)"/) || [])[1] || "";
@@ -211,7 +216,8 @@ if (isPreviewBuild) {
 const contact = read("contact/index.html");
 const company = read("company/index.html");
 if (contact.includes("info@example.com")) warnings.push("お問い合わせのメールアドレスが仮の info@example.com のままです（src/content/company-profile.js の email）。");
-if (contact.includes("03-0000-0000")) warnings.push("お問い合わせの電話番号が仮の 03-0000-0000 のままです（src/content/company-profile.js の phone）。");
+// 仮の電話番号（072-000-0000。以前のサンプルの 03-0000-0000 も見る）。入力欄の例（000-0000-0000）は対象外
+if (/(?:072-000-0000|03-0000-0000)/.test(contact)) warnings.push("お問い合わせの電話番号が仮の 072-000-0000 のままです（src/content/company-profile.js の phone）。");
 if (/サンプル/.test(company)) warnings.push("企業情報にサンプルの内容が残っています（src/content/company-profile.js と src/content/ja/company.js）。");
 
 const recruitApply = read("recruit/apply/index.html");

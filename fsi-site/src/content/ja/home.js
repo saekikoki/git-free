@@ -69,7 +69,10 @@ export default {
     sites: ["商業施設A", "オフィスビルB", "物流倉庫C", "工事現場D", "駐車場E", "病院F", "工場G", "イベント会場H"],
     note: "※ 表示はイメージです。数値・報告は実際の運用状況ではありません。",
     more: "管制センターの開設について",
-    moreLink: "/news/2025-07-01-control-center",
+    // リンク先の記事を news-archive に移したため、リンクを外している（"" だとリンクは表示されない）。
+    // 戻すときは、記事を news/ に戻してから下の行を有効にする。
+    // moreLink: "/news/2025-07-01-control-center",
+    moreLink: "",
   },
 
   // お役立ちツールへの入口（廉価版のみ）
@@ -77,11 +80,12 @@ export default {
     eyebrow: "TOOLS",
     title: "お役立ちツール",
     sub: "ご依頼の前に、料金の目安や、現場に合う警備を確かめられます",
+    // feature … src/editions/lite/config.js の FEATURES のこの機能がオフなら、そのカードは出ない
     items: [
-      { to: "/estimate", icon: "🧮", title: "警備料金シミュレーター", text: "人数・時間帯・日数から、料金の目安を計算します" },
-      { to: "/diagnosis", icon: "🧭", title: "警備プラン診断", text: "4つの質問で、現場に合った警備が分かります" },
-      { to: "/areas", icon: "🗾", title: "対応エリア", text: "地図から、対応している地域を確かめられます" },
-      { to: "/downloads", icon: "📄", title: "資料ダウンロード", text: "会社案内を印刷・PDF で保存できます" },
+      { to: "/estimate", feature: "estimate", icon: "🧮", title: "警備料金シミュレーター", text: "人数・時間帯・日数から、料金の目安を計算します" },
+      { to: "/diagnosis", feature: "diagnosis", icon: "🧭", title: "警備プラン診断", text: "4つの質問で、現場に合った警備が分かります" },
+      { to: "/areas", feature: "areas", icon: "🗾", title: "対応エリア", text: "地図から、対応している地域を確かめられます" },
+      { to: "/downloads", feature: "downloads", icon: "📄", title: "資料ダウンロード", text: "会社案内を印刷・PDF で保存できます" },
     ],
   },
 };

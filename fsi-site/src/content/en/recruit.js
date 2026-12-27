@@ -1,12 +1,18 @@
 /**
- * 採用情報ページの文言（英語）。キーと slug は ../ja/recruit.js とそろえる。
- * jobs の category / types は英語版の filters の名前を使う。
+ * 採用情報ページの文言（英語）。キーは ../ja/recruit.js とそろえる。
+ * 募集職種は ./recruit/jobs.js、社員インタビューは ./recruit/interviews.js（日本語版と slug・順番をそろえる）。
  */
 import P from "../company-profile";
+import { visible, unique } from "../listUtils";
+import JOBS from "./recruit/jobs";
+import INTERVIEWS from "./recruit/interviews";
+
+const jobItems = visible(JOBS);
+const interviewItems = visible(INTERVIEWS);
 
 export default {
   title: "Careers",
-  description: `Careers at ${P.legalName.en}: security guards, control center operators, trainers, employee interviews, benefits and the selection process.`,
+  description: `Careers at ${P.legalName.en}: facility, patrol and traffic control security guards (mainly part-time, daily pay), employee interviews and the selection process.`,
 
   hero: {
     eyebrow: "RECRUIT",
@@ -21,7 +27,7 @@ export default {
     items: [
       { value: "420", suffix: "", label: "Guards and staff" },
       { value: "22", suffix: "%", label: "Women among guards" },
-      { value: "86", suffix: "%", label: "Paid leave usage" },
+      // { value: "86", suffix: "%", label: "Paid leave usage" },   // 方針により載せない
       { value: "100", suffix: "%", label: "Initial training completion" },
     ],
   },
@@ -43,11 +49,12 @@ export default {
       categoryLabel: "Job type",
       typeLabel: "Hiring type",
       all: "All",
-      categories: ["Guards", "Control & Training", "Administration"],
-      types: ["New graduate", "Experienced"],
+      categories: unique(jobItems.map((j) => j.category)),
+      types: unique(jobItems.flatMap((j) => j.types)),
     },
     countSuffix: "positions",
     noMatch: "No positions match your filters.",
+    none: "There are no open positions at the moment.",
     apply: "Details & apply →",
     detail: {
       back: "← Back to open positions",
@@ -59,7 +66,8 @@ export default {
       employmentType: "Employment type",
       location: "Location",
       salary: "Salary",
-      salaryFormat: (min, max) => `JPY ${(min / 1000000).toFixed(1)}M - ${(max / 1000000).toFixed(1)}M per year (based on experience and qualifications)`,
+      // Pay is daily (no annual or monthly figures are shown).
+      payFormat: (min, max) => `JPY ${min.toLocaleString("en-US")} - ${max.toLocaleString("en-US")} per day (based on experience and qualifications)`,
       workStyle: "Hours and work style",
       hiringType: "Hiring type",
       datePosted: "Posted",
@@ -75,160 +83,24 @@ export default {
       applyMailButton: "Create an application email",
       salaryLink: "Estimate the pay",
     },
-    items: [
-      {
-        slug: "facility-guard",
-        category: "Guards",
-        title: "Facility Security Guard (On-site)",
-        types: ["New graduate", "Experienced"],
-        desc: "Stationed at buildings, shopping centers and hospitals: entry control, patrols and control center duties.",
-        employmentType: "FULL_TIME",
-        salary: { min: 3000000, max: 4800000 },
-        datePosted: "2025-07-01",
-        workStyle: "Shift work (day, night or 24-hour shifts depending on the site) / 8-10 days off per month",
-        responsibilities: [
-          "Reception and entry/exit control at facility entrances",
-          "Patrols inside and outside, checking locks, fire hazards and equipment",
-          "Monitoring at the control center and first response in emergencies",
-        ],
-        requirements: ["Not disqualified under the Security Business Act", "Courteous and able to work in a team"],
-        preferred: ["Facility security qualifications", "Customer service or reception experience", "Disaster-prevention center or fire prevention qualifications"],
-        dayFlow: [
-          { time: "8:30", title: "Start and handover", text: "Receive notes on the previous night from the night-shift guard." },
-          { time: "9:00", title: "Reception and access control", text: "Greet visitors and check entry passes." },
-          { time: "11:00", title: "Building patrol", text: "Check locks, fire hazards and equipment along a set route." },
-          { time: "12:00", title: "Break", text: "Take breaks in turns." },
-          { time: "14:00", title: "Control room duties", text: "Monitor security cameras and fire panels and respond to alarms." },
-          { time: "17:00", title: "Daily report and handover", text: "Record the day's events and hand over to the night shift." },
-        ],
-      },
-      {
-        slug: "patrol-guard",
-        category: "Guards",
-        title: "Patrol Security Guard",
-        types: ["New graduate", "Experienced"],
-        desc: "Patrol multiple sites by car, checking locks and abnormalities.",
-        employmentType: "FULL_TIME",
-        salary: { min: 3200000, max: 5000000 },
-        datePosted: "2025-07-01",
-        workStyle: "Shift work centered on nights / 8-10 days off per month / company vehicle provided",
-        responsibilities: [
-          "Patrol sites on set routes and times",
-          "Check locks and unlock/lock, and check for abnormalities",
-          "First response and report writing when something is wrong",
-        ],
-        requirements: ["Standard driver's license (automatic transmission is fine)", "Not disqualified under the Security Business Act"],
-        preferred: ["Night work experience", "Security or crime-prevention work experience"],
-        dayFlow: [
-          { time: "21:00", title: "Start and vehicle check", text: "Check the vehicle and radio and confirm the night's route." },
-          { time: "22:00", title: "First round", text: "Visit each facility and check locks, fire hazards and intruders." },
-          { time: "0:00", title: "Check-in with control", text: "Report the results and receive the next instructions." },
-          { time: "2:00", title: "Break and rest", text: "Take breaks and rest at set times, in turns." },
-          { time: "4:00", title: "Second round", text: "Check the facilities again before dawn." },
-          { time: "7:00", title: "Report and finish", text: "Complete the report with photos and finish the shift." },
-        ],
-      },
-      {
-        slug: "traffic-crowd-guard",
-        category: "Guards",
-        title: "Traffic & Crowd Control Guard",
-        types: ["New graduate", "Experienced"],
-        desc: "Guide vehicles, pedestrians and visitors safely at construction sites and event venues.",
-        employmentType: "FULL_TIME",
-        salary: { min: 3000000, max: 5200000 },
-        datePosted: "2025-07-01",
-        workStyle: "Shifts by site (mainly daytime; night work and event days vary) / 8-10 days off per month",
-        responsibilities: [
-          "Guide vehicles and pedestrians at construction sites",
-          "Manage the flow of people at festivals, fireworks displays and concerts",
-          "Handle lost children and sick visitors and contact headquarters",
-        ],
-        requirements: ["Not disqualified under the Security Business Act", "Able to work outdoors"],
-        preferred: ["Traffic and crowd control qualifications", "Event staff experience"],
-        dayFlow: [
-          { time: "7:30", title: "Gather on site and briefing", text: "Confirm the work, guiding positions and signals." },
-          { time: "8:00", title: "Start traffic control", text: "Safely guide construction vehicles and pedestrians." },
-          { time: "10:00", title: "Breaks in turns", text: "Rotate with colleagues and drink water regularly." },
-          { time: "12:00", title: "Lunch break", text: "Break together with the construction lunch break." },
-          { time: "13:00", title: "Afternoon guidance", text: "Adjust positions as traffic changes." },
-          { time: "17:00", title: "Clear up and report", text: "Put away traffic cones and report on the day." },
-        ],
-      },
-      {
-        slug: "control-center-operator",
-        category: "Control & Training",
-        title: "Control Center Operator",
-        types: ["Experienced"],
-        desc: "At the 24-hour control center, receive reports from sites and give instructions in emergencies.",
-        employmentType: "FULL_TIME",
-        salary: { min: 3500000, max: 5500000 },
-        datePosted: "2025-07-01",
-        workStyle: "Shift work (day and night) / 8-10 days off per month / based at the head office control center",
-        responsibilities: [
-          "Receive and record reports from guards at each site",
-          "Instruct guards and contact authorities when an alarm sounds",
-          "Assist with shift and placement coordination",
-        ],
-        requirements: ["Basic PC skills (documents and email)", "Able to communicate accurately and calmly"],
-        preferred: ["Experience in security, disaster prevention or call centers", "Experience using radios"],
-        dayFlow: [
-          { time: "8:45", title: "Handover", text: "Receive the night's events and open cases from the night operator." },
-          { time: "9:00", title: "Scheduled check-ins", text: "Receive and record check-ins from guards at each site." },
-          { time: "12:00", title: "Break", text: "Take breaks in turns so the center is always staffed." },
-          { time: "13:00", title: "Shift coordination", text: "Arrange replacement guards when a site is short-staffed." },
-          { time: "15:00", title: "Alarm response drill", text: "Review the dispatch procedure for alarms as a team." },
-          { time: "17:30", title: "Records and handover", text: "Organize the day's records and hand over to the night operator." },
-        ],
-      },
-      {
-        slug: "training-instructor",
-        category: "Control & Training",
-        title: "Trainer (Security Guard Training Manager)",
-        types: ["Experienced"],
-        desc: "Plan and deliver initial and ongoing training for guards.",
-        employmentType: "FULL_TIME",
-        salary: { min: 4000000, max: 6500000 },
-        datePosted: "2025-07-01",
-        workStyle: "Mainly daytime (some weekends depending on the training schedule) / 8-10 days off per month",
-        responsibilities: [
-          "Plan and teach initial and ongoing training",
-          "Visit sites to coach and evaluate guards",
-          "Manage training records",
-        ],
-        requirements: ["Security guard training manager qualification (or willingness to obtain it)", "Enjoys teaching others"],
-        preferred: ["3+ years of practical security experience", "Experience in training or education"],
-        dayFlow: [
-          { time: "9:00", title: "Start and preparation", text: "Prepare materials and equipment for practical training." },
-          { time: "10:00", title: "New-guard training lecture", text: "Teach the Security Business Act and the basics of the job." },
-          { time: "12:00", title: "Break", text: "" },
-          { time: "13:00", title: "Practical training", text: "Practice guiding signals and radio use." },
-          { time: "15:00", title: "On-site coaching", text: "Visit sites, observe guards and give advice." },
-          { time: "17:00", title: "Training records", text: "Compile training records as required by law." },
-        ],
-      },
-      {
-        slug: "administration",
-        category: "Administration",
-        title: "General Affairs, HR & Accounting",
-        types: ["Experienced"],
-        desc: "Administration supporting security operations: attendance, payroll, recruiting and contracts.",
-        employmentType: "FULL_TIME",
-        salary: { min: 3500000, max: 5500000 },
-        datePosted: "2025-07-01",
-        workStyle: "Daytime on weekdays / 8-10 days off per month / based at the head office",
-        responsibilities: ["Attendance management and payroll for guards", "Recruiting administration and onboarding", "Manage contracts and invoices"],
-        requirements: ["2+ years of experience in general affairs, HR or accounting", "Basic PC skills such as spreadsheets"],
-        preferred: ["Back-office experience in security or service industries", "Knowledge of social insurance and labor management"],
-        dayFlow: [
-          { time: "9:00", title: "Start and email", text: "Check messages from sites and business partners." },
-          { time: "9:30", title: "Attendance check", text: "Check and total the guards' work records." },
-          { time: "12:00", title: "Break", text: "" },
-          { time: "13:00", title: "Recruiting administration", text: "Schedule interviews and handle onboarding." },
-          { time: "15:00", title: "Contracts and invoices", text: "Review client contracts and monthly invoices." },
-          { time: "17:30", title: "Finish", text: "" },
-        ],
-      },
+    // Rows shown in every job's "Conditions" table. Same order and count as the Japanese file.
+    // 有給休暇・育児・介護休業、昇給は、方針により載せない（日本語版と同じ。もとの行はコメントアウト）
+    commonConditions: [
+      { label: "Days off", value: "Shift-based" },
+      // { label: "Days off", value: "Shift-based (110+ days off per year) / paid leave / childcare and nursing leave" },
+      { label: "Bonus", value: "Yes (depending on performance)" },
+      // { label: "Raises and bonuses", value: "Annual raise / bonus depending on performance" },
+      { label: "Benefits", value: "Full social insurance / uniform and equipment provided / qualification support / night and qualification allowances" },
+      { label: "Commuting", value: "Fully paid (with a cap)" },
+      { label: "Probation", value: "3 months (no change in conditions)" },
     ],
+
+    // Work location (vague, since it depends on the site). Same region as the Japanese file.
+    workLocation: {
+      text: "Sakai, Osaka and surrounding areas (varies by site)",
+      region: "Osaka",
+    },
+    items: jobItems,
   },
 
   interviews: {
@@ -237,32 +109,7 @@ export default {
     sub: "We asked our people what makes their work rewarding.",
     more: "Read more",
     close: "Close",
-    items: [
-      {
-        initial: "K",
-        color: "#0b3c5d",
-        name: "K.T.",
-        role: "Facility Security Guard (Team Leader) / Joined 2019 (experienced hire)",
-        quote: "I hear \"thank you\" far more often than in my previous job.",
-        body: "I used to work in sales. I had no experience, but I learned step by step through training after joining, and now I lead a team at a shopping center. Every day there are chances to help people, such as responding to sick visitors or protecting lost children. Using the qualification support program, I earned several qualifications within three years.",
-      },
-      {
-        initial: "M",
-        color: "#1a7a8c",
-        name: "M.S.",
-        role: "Traffic & Crowd Control Guard / Joined 2022 (new graduate)",
-        quote: "Nothing compares to the sense of achievement when a big event ends safely.",
-        body: "I joined because I admired the security at a fireworks display I attended as a student. In my first year I toured sites with seniors, and from my second year I have led a crowd control team. When what we planned in the pre-event meeting works out on the day, I feel the strength of the team.",
-      },
-      {
-        initial: "A",
-        color: "#7d3c98",
-        name: "A.N.",
-        role: "Control Center Operator / Joined 2016 (experienced hire)",
-        quote: "My job is to take in the voices of guards on site and act on them right away.",
-        body: "At the 24-hour center, I receive reports from every site and give the necessary instructions. In urgent calls, I make a point of staying calm and communicating accurately. Being able to work mainly day shifts helped me balance childcare and keep working.",
-      },
-    ],
+    items: interviewItems,
   },
 
   benefits: {
@@ -274,7 +121,7 @@ export default {
       { icon: "📈", title: "Qualification support" },
       { icon: "👔", title: "Uniform and equipment provided" },
       { icon: "🌴", title: "110+ days off per year" },
-      { icon: "👶", title: "Childcare & nursing leave" },
+      // { icon: "👶", title: "Childcare & nursing leave" },   // 方針により載せない
       { icon: "🎓", title: "Initial and ongoing training" },
       { icon: "🏠", title: "Dormitory and housing (some sites)" },
     ],
@@ -297,7 +144,7 @@ export default {
     title: "Before you apply",
     items: [
       { to: "/recruit/diagnosis", icon: "🧭", title: "Career Match", text: "Four questions to find the position that suits you" },
-      { to: "/recruit/salary", icon: "💴", title: "Salary Simulator", text: "Estimate monthly pay from day and night shifts" },
+      { to: "/recruit/salary", icon: "💴", title: "Salary Simulator", text: "Estimate one month's pay from day and night shifts" },
       { to: "/recruit/qualifications", icon: "🎓", title: "Certification Support", text: "We cover costs and pay allowances for certifications" },
       { to: "/recruit/apply", icon: "✉️", title: "Application Email", text: "Create an application email in a few clicks" },
     ],

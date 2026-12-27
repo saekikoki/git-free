@@ -9,6 +9,7 @@ import { useLang } from "../../i18n/lang";
 import { useContent } from "../../content";
 import { activeAnnouncements } from "./announcements";
 import { useToday } from "./today";
+import { FEATURES } from "./config";
 
 // 閉じたお知らせの id を、ブラウザ（localStorage）に「,」区切りで覚える
 const KEY = "fsi-dismissed-notices";
@@ -43,7 +44,7 @@ export default function AnnouncementBar() {
   const t = useContent().common.banner;
   const today = useToday();
   const dismissed = useSyncExternalStore(subscribe, readDismissed, () => "").split(",");
-  const item = activeAnnouncements(today).find((a) => !dismissed.includes(a.id));
+  const item = activeAnnouncements(today, FEATURES).find((a) => !dismissed.includes(a.id));
   if (!item) return null;
 
   const text = item[lang] || item.ja;

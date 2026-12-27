@@ -16,8 +16,8 @@ export default {
   salary: {
     eyebrow: "SALARY",
     title: "給与シミュレーター",
-    description: `${P.siteName}の警備員の給与の目安を、日勤・夜勤・24時間勤務の回数と手当から計算できます。月収・年収のイメージをつかんでから応募できます。`,
-    lead: "日勤・夜勤の回数を入れると、月収・年収の目安が分かります。",
+    description: `${P.siteName}の警備員の給与の目安を、日勤・夜勤・24時間勤務の回数と手当から計算できます。日給制の1か月のイメージをつかんでから応募できます。`,
+    lead: "日勤・夜勤の回数を入れると、1か月の給与の目安が分かります（日給制）。",
     formTitle: "働き方を入れる",
     shifts: {
       day: "日勤（8時間）",
@@ -33,8 +33,8 @@ export default {
       { id: "family", type: "check", label: "扶養家族がいる（家族手当）", hint: (amount) => `月 ${amount}` },
     ],
     resultTitle: "給与の目安",
-    monthly: "月収の目安（総支給）",
-    yearly: "年収の目安（賞与を除く）",
+    monthly: "1か月の給与の目安（総支給）",
+    // ※ 日給制のため、年収は載せない（サイト全体の規則）
     shiftPay: "勤務の給与",
     allowancePay: "手当",
     shiftCount: (n) => `月の勤務: ${n}回`,
@@ -82,8 +82,9 @@ export default {
   workstyle: {
     eyebrow: "CAREER DIAGNOSIS",
     title: "向いている職種診断",
-    description: `4つの質問に答えるだけで、施設警備・巡回警備・交通誘導・管制など、あなたに向いている${P.siteName}の職種が分かります。`,
-    lead: "4つの質問に答えると、あなたに向いている職種が分かります。",
+    // {count} には、下の questions の数が自動で入る
+    description: `{count}つの質問に答えるだけで、施設警備・巡回警備・交通誘導・管制など、あなたに向いている${P.siteName}の職種が分かります。`,
+    lead: "{count}つの質問に答えると、あなたに向いている職種が分かります。",
     progress: (n, total) => `質問 ${n} / ${total}`,
     back: "← 前の質問へ",
     restart: "診断をやり直す",
@@ -159,7 +160,7 @@ export default {
       { name: "交通誘導警備業務検定（1級・2級）", text: "高速道路や、都道府県公安委員会が指定する路線での工事では、合格者の配置が法令で求められます。", allowance: true },
       { name: "雑踏警備業務検定（1級・2級）", text: "祭りや花火大会など、人が集まる場所での事故を防ぐための国家資格です。", allowance: true },
       { name: "警備員指導教育責任者", text: "警備員の教育を担う資格です。営業所ごと、警備業務の区分ごとに選任が必要です。", allowance: true },
-      { name: "防災センター要員", text: "東京都などでは、条例で防災センターの勤務者に講習の修了が求められます。", allowance: false },
+      { name: "防災センター要員", text: "自治体によっては、条例で防災センターの勤務者に講習の修了が求められます。", allowance: false },
       { name: "上級救命講習", text: "消防署などで受けられる、心肺蘇生や AED の使い方の講習です。", allowance: false },
     ],
     howTitle: "検定の取り方",

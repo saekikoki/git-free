@@ -44,7 +44,7 @@ export default {
     {
       category: "Security services",
       q: "Which areas do you cover?",
-      a: "We mainly serve the Tokyo metropolitan area. Requests outside it may be possible depending on the content. Please contact us.",
+      a: "We mainly serve Sakai, Osaka and the surrounding areas. Requests outside it may be possible depending on the content. Please contact us.",
     },
     {
       category: "Security services",

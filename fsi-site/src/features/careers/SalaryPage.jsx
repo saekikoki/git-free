@@ -1,7 +1,8 @@
 /**
  * SalaryPage.jsx - 給与シミュレーター（/recruit/salary/。廉価版のみ）
  *
- * 日勤・夜勤・24時間勤務の1か月の回数と手当から、月収・年収の目安を計算する（サーバーは使わない）。
+ * 日勤・夜勤・24時間勤務の1か月の回数（日給 × 回数）と手当から、1か月の目安を計算する（サーバーは使わない）。
+ * このサイトは日給制なので、年収は出さない。
  *   金額   … src/content/pricing.js の PAY
  *   文言   … src/content/{ja,en}/careers.js の salary
  */
@@ -29,7 +30,8 @@ function calcSalary(input) {
   // 24時間勤務は2日分の勤務として数える
   const shiftUnits = counts.day + counts.night + counts.full * 2;
   const monthly = shiftPay + allowancePay;
-  return { shiftPay, allowancePay, monthly, yearly: monthly * 12, shiftCount, tooMany: shiftUnits > PAY.warnShifts };
+  // 年収は出さない（このサイトの規則。日給制のため、年間の金額は示さない）
+  return { shiftPay, allowancePay, monthly, shiftCount, tooMany: shiftUnits > PAY.warnShifts };
 }
 
 function CountField({ label, hint, unit, value, max, onChange }) {
@@ -120,7 +122,6 @@ export default function SalaryPage() {
                     <span className="tool-result-value">{yen(r.monthly)}</span>
                   </p>
                   <dl className="tool-result-rows">
-                    <div><dt>{t.yearly}</dt><dd>{yen(r.yearly)}</dd></div>
                     <div><dt>{t.shiftPay}</dt><dd>{yen(r.shiftPay)}</dd></div>
                     <div><dt>{t.allowancePay}</dt><dd>{yen(r.allowancePay)}</dd></div>
                     <div><dt>{t.shiftCount(r.shiftCount)}</dt><dd /></div>

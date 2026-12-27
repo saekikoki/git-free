@@ -13,7 +13,8 @@ export const SITE_URL = "";       // 空のときは canonical / OGP の URL を
 export const NOINDEX_ALL = false; // フル版は検索エンジンの登録を止めない
 export const SEARCH_VERIFICATION = {};
 export const LANGS = ["ja"];      // 英語ページなし
-export const FEATURES = {};       // FAQ・サイト内検索・RSS・コラムなし
+// FAQ・サイト内検索・RSS・コラム・ツール類はなし。導入事例はある
+export const FEATURES = { cases: true };
 
 // ヘッダーのリンク
 export const headerNav = [

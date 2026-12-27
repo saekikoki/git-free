@@ -1,6 +1,7 @@
 # 廉価版の編集ガイド
 
 廉価版（S3 静的ホスティングのみ）の内容を変更する方法をまとめています。
+料金シミュレーターの金額・対応エリア・診断の内容の変え方と、機能を消す・戻す手順は [CUSTOMIZE_LITE.md](CUSTOMIZE_LITE.md) にあります。
 管理画面やデータベースはないので、**ファイルを編集 → 再ビルド → 再デプロイ**という流れで更新します。
 
 ## 更新の基本の流れ
@@ -220,7 +221,9 @@ npm run images:lite
 | 事業内容（トップのカード・一覧・各事業の詳細ページ） | `src/content/ja/services.js` | `src/content/en/services.js` |
 | 導入事例（トップのスライド・一覧・各事例の詳細ページ） | `src/content/ja/cases.js` | `src/content/en/cases.js` |
 | 企業情報（理念・数字・会社概要・役員・沿革・アクセス） | `src/content/ja/company.js` | `src/content/en/company.js` |
-| 採用情報（職種と各職種の詳細ページ・社員インタビュー・福利厚生・選考フロー） | `src/content/ja/recruit.js` | `src/content/en/recruit.js` |
+| 採用情報（見出し・福利厚生・選考フロー） | `src/content/ja/recruit.js` | `src/content/en/recruit.js` |
+| **募集職種**と各職種の詳細ページ | `src/content/ja/recruit/jobs.js` | `src/content/en/recruit/jobs.js` |
+| **社員インタビュー** | `src/content/ja/recruit/interviews.js` | `src/content/en/recruit/interviews.js` |
 | よくある質問 | `src/content/ja/faq.js` | `src/content/en/faq.js` |
 | お問い合わせページ | `src/content/ja/contact.js` | `src/content/en/contact.js` |
 | 個人情報保護方針・利用規約 | `src/content/ja/legal.js` | `src/content/en/legal.js` |
@@ -243,11 +246,15 @@ npm run images:lite
 ### 機能のオン・オフ
 
 `src/editions/lite/config.js` の `FEATURES` で、機能ごとにオン（`true`）・オフ（`false`）を切り替えられます。
-オフにした機能のページは作られず、メニューやリンクからも消えます（ヘッダー・フッター・サイトマップのリンクは `config.js` で手で消してください）。
+オフにした機能のページは作られず、ヘッダー・フッター・サイトマップ・トップページ・ほかのページのボタンからも自動で消えます。
+手順と、記事の中のリンクの直し方は [CUSTOMIZE_LITE.md の9章](CUSTOMIZE_LITE.md#9-機能を消す戻す例-料金の目安導入事例) を参照してください。
 
 | 名前 | 機能 |
 |------|------|
-| `tools` | 料金シミュレーター（`/estimate/`）・警備プラン診断（`/diagnosis/`）・資料ダウンロード（`/downloads/`）・会社案内（`/brochure/`） |
+| `cases` | 導入事例（`/cases/`） |
+| `estimate` | 料金シミュレーター（`/estimate/`。メニューの「料金の目安」） |
+| `diagnosis` | 警備プラン診断（`/diagnosis/`） |
+| `downloads` | 資料ダウンロード（`/downloads/`）・会社案内（`/brochure/`） |
 | `careerTools` | 給与シミュレーター・応募メールの作成・向いている職種診断・資格取得支援（`/recruit/...`） |
 | `areas` | 対応エリア（`/areas/` と地域ごとのページ） |
 | `glossary` | 警備の用語集（`/glossary/` と用語ごとのページ） |
@@ -269,12 +276,13 @@ npm run images:lite
 - `"..."` の中の文字だけを書き換え、項目名（`title:` など）やカッコ・カンマは触らない
 - 改行したいところには `\n` を書く（例: `"1行目\n2行目"`）
 - 項目を増やすときは、同じ形の `{ ... },` をコピーして中身を書き換える（例: FAQ の質問、沿革の年、採用の職種）
-- 採用の職種の `category` と `types` は、`filters` に書いた名前と同じにする（絞り込みボタンと対応させるため）
+- 採用の職種の絞り込みボタンは、職種の `category` と `types` から自動で作られる（手で足さなくてよい）
 - 企業情報の地図の場所は `company-profile.js` の `mapQuery`（Google マップで検索する住所）で変える
 - 事業・事例・職種を足すときは `slug`（URL になる英小文字の名前）を付け、日本語と英語で同じ `slug` にする。
   新しい `slug` のページはビルド時に自動で作られ、sitemap.xml にも載る
 - 事業内容の `relatedCases`、導入事例の `service` には、関連する相手の `slug` を書く（詳細ページで互いにリンクされる）
-- 職種には Google の求人検索用の項目（`employmentType`・`salary`・`datePosted`）がある。締め切った職種は消す
+- 職種には Google の求人検索用の項目（`employmentType`・`dailyPay`（日給）・`datePosted`）がある。**年収・月給は書かない**（日給制のため。書くとビルドが止まる）。締め切った職種は消す（または `hidden: true`）。
+  職種・社員インタビューの足し方は [CUSTOMIZE_LITE.md の11章](CUSTOMIZE_LITE.md#11-採用情報の募集職種社員インタビューを変える)
 - 新しい文言ファイル（`src/content/ja/xxx.js`）を作ったときは、`src/content/index.js` の `CONTENT_NAMES` と、
   使うページの `src/editions/lite/routes.js` の `content` に名前を足す
 - 日本語を変えたら、英語のファイルも合わせて直す

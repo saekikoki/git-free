@@ -76,8 +76,9 @@ export default {
   diagnosis: {
     eyebrow: "DIAGNOSIS",
     title: "警備プラン診断",
-    description: `4つの質問に答えるだけで、施設・工事現場・イベント・駐車場など、現場に合った警備サービスが分かる${P.siteName}の警備プラン診断です。`,
-    lead: "4つの質問に答えると、あなたの現場に合った警備サービスをご提案します。",
+    // {count} には、下の questions の数が自動で入る（質問を増やしても書き直さなくてよい）
+    description: `{count}つの質問に答えるだけで、施設・工事現場・イベント・駐車場など、現場に合った警備サービスが分かる${P.siteName}の警備プラン診断です。`,
+    lead: "{count}つの質問に答えると、あなたの現場に合った警備サービスをご提案します。",
     progress: (n, total) => `質問 ${n} / ${total}`,
     back: "← 前の質問へ",
     restart: "診断をやり直す",

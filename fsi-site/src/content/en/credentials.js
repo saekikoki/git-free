@@ -14,10 +14,7 @@ export default {
   licenseText: "Under the Security Business Act, a security business must be certified by the prefectural public safety commission.",
   officesTitle: "Offices",
   offices: [
-    { name: "Head office & control center", address: "Chiyoda-ku, Tokyo (sample)" },
-    { name: "Yokohama office", address: "Nishi-ku, Yokohama, Kanagawa (sample)" },
-    { name: "Saitama office", address: "Omiya-ku, Saitama (sample)" },
-    { name: "Chiba office", address: "Chuo-ku, Chiba (sample)" },
+    { name: "Head office & control center", address: "Sakai-ku, Sakai, Osaka (sample)" },
   ],
 
   staffTitle: "Qualified staff",

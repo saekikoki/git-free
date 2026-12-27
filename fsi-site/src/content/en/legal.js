@@ -76,7 +76,7 @@ export default {
       },
       {
         heading: "6. Governing Law and Jurisdiction",
-        paragraphs: ["Any dispute regarding the use of the Site is governed by the laws of Japan, and the Tokyo District Court has exclusive jurisdiction as the court of first instance."],
+        paragraphs: ["Any dispute regarding the use of the Site is governed by the laws of Japan, and the Osaka District Court has exclusive jurisdiction as the court of first instance."],
       },
     ],
   },

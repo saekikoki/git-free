@@ -24,6 +24,7 @@ import { ESTIMATE, formatYen } from "../../content/pricing";
 import { calcEstimate, normalizeInput } from "./estimate";
 import { mailLines } from "./mail";
 import MailComposer from "./MailComposer";
+import { FEATURES } from "@edition/config";
 
 const INITIAL = { service: "", slot: "", guards: "1", qualifiedCount: "0", weekdays: "5", holidays: "0", visits: "2", nightVisit: false };
 const CONTACT = { company: "", name: "", phone: "", place: "", startDate: "", note: "" };
@@ -215,9 +216,11 @@ export default function EstimatePage() {
               <NumberField label={t.holidays} unit={t.daysUnit} value={form.holidays} min={0} max={ESTIMATE.maxDays} onChange={set("holidays")} />
             </div>
 
-            <p className="tool-aside">
-              {t.toDiagnosis} <Link to="/diagnosis">{t.toDiagnosisLink} →</Link>
-            </p>
+            {FEATURES.diagnosis && (
+              <p className="tool-aside">
+                {t.toDiagnosis} <Link to="/diagnosis">{t.toDiagnosisLink} →</Link>
+              </p>
+            )}
           </form>
 
           {/* 計算結果（入力に合わせて自動で更新。読み上げソフトにも変化を伝える） */}

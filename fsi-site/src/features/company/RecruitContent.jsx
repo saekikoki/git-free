@@ -51,7 +51,12 @@ function InterviewCard({ item, t }) {
   return (
     <article className={`recruit-interview ${open ? "is-open" : ""}`}>
       <div className="recruit-interview-head">
-        <span className="recruit-interview-avatar" style={{ background: item.color }} aria-hidden="true">{item.initial}</span>
+        {/* image があれば顔写真、なければ initial（頭文字）を color の丸の中に出す */}
+        {item.image ? (
+          <img className="recruit-interview-avatar recruit-interview-photo" src={item.image} alt="" width="56" height="56" loading="lazy" decoding="async" />
+        ) : (
+          <span className="recruit-interview-avatar" style={{ background: item.color }} aria-hidden="true">{item.initial}</span>
+        )}
         <div>
           <p className="recruit-interview-name">{item.name}</p>
           <p className="recruit-interview-role">{item.role}</p>
@@ -175,6 +180,10 @@ export default function RecruitContent() {
             <h2 className="corp-h2">{t.jobs.title}</h2>
           </div>
 
+          {t.jobs.items.length === 0 ? (
+            <p className="newsx-empty">{t.jobs.none}</p>
+          ) : (
+          <>
           <div className="recruit-filters">
             <FilterGroup
               label={t.jobs.filters.categoryLabel}
@@ -212,10 +221,13 @@ export default function RecruitContent() {
               ))}
             </div>
           )}
+          </>
+          )}
         </div>
       </section>
 
-      {/* 5. 社員インタビュー */}
+      {/* 5. 社員インタビュー（1人もいなければ、この欄ごと出さない） */}
+      {t.interviews.items.length > 0 && (
       <section className="corp-section">
         <div className="corp-container">
           <div className="corp-section-head">
@@ -230,6 +242,7 @@ export default function RecruitContent() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 6. 福利厚生 */}
       <section className="corp-section corp-section--gray">

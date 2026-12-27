@@ -121,7 +121,7 @@ export default function ServiceDetailPage() {
       </section>
 
       {/* 関連する導入事例 */}
-      {cases.length > 0 && (
+      {FEATURES.cases && cases.length > 0 && (
         <section className="corp-section">
           <div className="corp-container">
             <div className="corp-section-head"><h2 className="corp-h2">{L.relatedCases}</h2></div>
@@ -181,7 +181,7 @@ export default function ServiceDetailPage() {
           <div className="recruit-cta-actions">
             <Link to="/contact" className="hero-v2-btn hero-v2-btn-primary">{L.ctaButton}</Link>
             {/* 料金シミュレーター（廉価版のみ。この警備を選んだ状態で開く） */}
-            {FEATURES.tools && L.ctaEstimate && (
+            {FEATURES.estimate && L.ctaEstimate && (
               <Link to={`/estimate?service=${s.slug}`} className="hero-v2-btn hero-v2-btn-ghost">{L.ctaEstimate}</Link>
             )}
           </div>

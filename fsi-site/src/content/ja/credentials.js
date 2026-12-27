@@ -18,10 +18,7 @@ export default {
   licenseText: "警備業を営むには、警備業法に基づき、都道府県公安委員会の認定を受ける必要があります。",
   officesTitle: "営業所",
   offices: [
-    { name: "本社・管制センター", address: "東京都千代田区（サンプル）" },
-    { name: "横浜営業所", address: "神奈川県横浜市西区（サンプル）" },
-    { name: "さいたま営業所", address: "埼玉県さいたま市大宮区（サンプル）" },
-    { name: "千葉営業所", address: "千葉県千葉市中央区（サンプル）" },
+    { name: "本社・管制センター", address: "大阪府堺市堺区（サンプル）" },
   ],
 
   staffTitle: "有資格者の人数",

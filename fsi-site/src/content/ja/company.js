@@ -50,7 +50,8 @@ export default {
       { label: "設立", value: formatFoundingDate(P, "ja") },
       { label: "資本金", value: P.capital.ja },
       { label: "従業員数", value: P.employees.ja },
-      { label: "警備業の認定", value: P.securityLicense.ja },
+      // licenseImage: true … この行に認定証の画像を出す（画像は company-profile.js の securityLicenseImage）
+      { label: "警備業の認定", value: P.securityLicense.ja, licenseImage: true },
       { label: "事業内容", value: "警備業（施設警備業務・巡回警備業務・保安警備業務・交通誘導警備業務・雑踏警備業務・駐車場警備業務）" },
       { label: "加盟団体", value: "警備業協会 会員（サンプル）" },
       { label: "取引銀行", value: "〇〇銀行、△△銀行（サンプル）" },

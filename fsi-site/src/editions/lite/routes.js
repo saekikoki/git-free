@@ -27,8 +27,8 @@ export const PAGE_PATHS = [
   { path: "/", file: "src/features/home/HomePage.jsx", content: ["home", "services", "cases"], collections: ["news", "columns"] },
   { path: "/services", file: "src/features/services/ServicesPage.jsx", content: ["services"] },
   { path: "/services/:slug", file: "src/features/services/ServiceDetailPage.jsx", items: "services", content: ["services", "cases"] },
-  { path: "/cases", file: "src/features/cases/CasesPage.jsx", content: ["cases"] },
-  { path: "/cases/:slug", file: "src/features/cases/CaseDetailPage.jsx", items: "cases", content: ["cases", "services"] },
+  { path: "/cases", file: "src/features/cases/CasesPage.jsx", content: ["cases"], feature: "cases" },
+  { path: "/cases/:slug", file: "src/features/cases/CaseDetailPage.jsx", items: "cases", content: ["cases", "services"], feature: "cases" },
   { path: "/news", file: "src/features/news/NewsListPage.jsx", props: { kind: "news" }, content: [], collections: ["news"] },
   { path: "/news/:sk", file: "src/features/news/NewsDetailPage.jsx", props: { kind: "news" }, content: [], collection: "news" },
   { path: "/columns", file: "src/features/news/NewsListPage.jsx", props: { kind: "columns" }, content: [], collections: ["columns"], feature: "columns" },
@@ -44,11 +44,11 @@ export const PAGE_PATHS = [
   { path: "/terms", file: "src/features/legal/TermsPage.jsx", content: ["legal"] },
   { path: "/sitemap", file: "src/features/legal/SitemapPage.jsx", content: ["legal"] },
 
-  // ---- お客様向けツール（FEATURES.tools）----
-  { path: "/estimate", file: "src/features/tools/EstimatePage.jsx", content: ["tools", "services"], feature: "tools" },
-  { path: "/diagnosis", file: "src/features/tools/DiagnosisPage.jsx", content: ["tools", "services"], feature: "tools" },
-  { path: "/downloads", file: "src/features/tools/DownloadsPage.jsx", content: ["tools"], feature: "tools" },
-  { path: "/brochure", file: "src/features/tools/BrochurePage.jsx", content: ["tools", "services", "areas"], feature: "tools" },
+  // ---- お客様向けツール（FEATURES.estimate / diagnosis / downloads）----
+  { path: "/estimate", file: "src/features/tools/EstimatePage.jsx", content: ["tools", "services"], feature: "estimate" },
+  { path: "/diagnosis", file: "src/features/tools/DiagnosisPage.jsx", content: ["tools", "services"], feature: "diagnosis" },
+  { path: "/downloads", file: "src/features/tools/DownloadsPage.jsx", content: ["tools"], feature: "downloads" },
+  { path: "/brochure", file: "src/features/tools/BrochurePage.jsx", content: ["tools", "services", "areas"], feature: "downloads" },
 
   // ---- 対応エリア・用語集・認定（FEATURES.areas / glossary / credentials）----
   { path: "/areas", file: "src/features/areas/AreasPage.jsx", content: ["areas"], feature: "areas" },

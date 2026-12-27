@@ -12,8 +12,9 @@ git から取得したソースを、初めてのパソコンでビルドでき�
 5. ライブラリを入れる（`npm install`）
 6. ビルドして確認する
 7. （公開する場合）AWS CLI を入れる
+8. 公開する（ビルドから S3 にアップロードするまで）
 
-> 手順2〜7のコマンドは、すべて **Ubuntu のターミナル**で実行します。
+> 手順2〜8のコマンドは、すべて **Ubuntu のターミナル**で実行します。
 > スタートメニューで「Ubuntu」を検索して開くか、PowerShell で `wsl` と入力すると開けます。
 
 ### 各手順の実行場所（早見表）
@@ -212,3 +213,54 @@ cd ..                          # fsi-site に戻る（deploy は fsi-site で実
 - 初めてのパソコンでも、`npm install` と `npm run build:lite` だけで動きます。`.env.lite` は git に入っているので、再作成は不要です（公開 URL を変えるときだけ編集します）。
 - `.env.local` はフル版を手元で動かすときの個人設定で、git に入っていません。必要なら README の「APIの接続先」を見て作ります。
 - 自動デプロイ（GitHub Actions）を使う場合は、自分のパソコンに環境がなくても `main` に push するだけで公開されます（[EDITING_LITE.md](EDITING_LITE.md#自動デプロイgithub-actions)）。
+
+---
+
+## 8. ビルドから S3 にアップロードするまで（廉価版）
+
+**実行場所: Ubuntu のターミナル、`~/work/git-free/fsi-site`**
+
+> 廉価版のビルドは `npm run build:lite`（出力は `dist-lite/`）です。`npm run build` は**フル版**（`dist/`）なので、S3 のサイトには使いません。
+
+### いちばん簡単: スクリプトに任せる（おすすめ）
+
+ビルド・公開前チェック・アップロードを、1コマンドで順番に行います。
+
+```bash
+bash infra/scripts/deploy-lite.sh            # S3 だけで公開（HTTP）
+# または、CloudFormation で作った環境へ
+bash infra/cloudformation/deploy.sh
+```
+
+- 前提: AWS CLI の準備と `aws configure`（手順7）が済んでいること
+- 公開前チェックでエラーが出ると、アップロードせずに止まります
+- 公開URLの設定、キャッシュの設定、HTML・CSS・JS の圧縮（S3 版）も自動で行います
+
+### 手で行う場合（ビルド → 確認 → アップロード）
+
+すでにバケット（静的ウェブサイトホスティングを有効にしたもの）がある場合の手順です。
+初めてのときは、バケットの作成と設定を行うスクリプト（上）を先に1回実行してください。
+
+```bash
+# 1. 公開URLを指定してビルドする（S3 のウェブサイトURL、または独自ドメイン）
+VITE_SITE_URL=http://<バケット名>.s3-website.ap-northeast-3.amazonaws.com npm run build:lite
+
+# 2. 公開前チェック（エラーが出たら直してから、もう一度 1 から）
+npm run check:lite -- --require-site-url
+
+# 3. アップロード（assets は長くキャッシュ、そのほかはキャッシュなし。--delete で消したページも反映）
+aws s3 sync dist-lite/assets s3://<バケット名>/assets --cache-control "public, max-age=31536000, immutable"
+aws s3 sync dist-lite s3://<バケット名> --delete --exclude "assets/*" --cache-control "no-cache"
+```
+
+注意:
+- **`VITE_SITE_URL` を付けずにビルドしたものは確認用**（全ページ noindex）です。そのまま公開しないでください
+- 手で上げる方法では、S3 での**圧縮がかかりません**（スクリプトは圧縮してから送ります）。表示速度を重視するなら、スクリプトを使ってください
+- `manifest.webmanifest` の種類（Content-Type）は、手では付かないことがあります（ホーム画面への追加は HTTPS の CloudFront 版でだけ動くので、S3 だけの公開では影響しません）
+- AWS コンソールの画面でフォルダをドラッグして上げることもできますが、キャッシュの設定と、消したページの削除ができません。おすすめしません
+- CloudFront 経由で公開している場合は、アップロード後に**キャッシュの削除**（`aws cloudfront create-invalidation --distribution-id <ID> --paths "/*"`）が必要です（`deploy.sh` は自動で行います）
+
+### GitHub に push するだけで公開する
+
+GitHub Actions の自動デプロイを設定すると、`main` に push するだけでビルド・チェック・アップロードまで行われます
+（準備は [EDITING_LITE.md の「自動デプロイ」](EDITING_LITE.md#自動デプロイgithub-actions)）。

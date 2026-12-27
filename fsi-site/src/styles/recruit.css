@@ -212,6 +212,8 @@
   padding: 28px;
   box-shadow: 0 6px 18px rgba(11, 60, 93, 0.06);
 }
+/* 顔写真（recruit/interviews.js の image）。丸く切り抜く */
+.recruit-interview-photo { object-fit: cover; border-radius: 50%; flex: none; }
 .recruit-interview-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
 .recruit-interview-avatar {
   width: 56px;

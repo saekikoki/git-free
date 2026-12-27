@@ -64,3 +64,20 @@
   .company-box dl { grid-template-columns: 1fr; }
   .company-box dt { font-size: 12px; margin-top: 8px; }
 }
+
+/* === 警備業の認定証の画像（LicenseImage.jsx）=== */
+.license-image { display: block; }
+.license-image img {
+  width: 100%;
+  height: auto;
+  border: 1px solid #e6edf2;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(11, 60, 93, 0.08);
+}
+.license-image:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+/* 会社概要の表の中: 小さめに、文字の下へ */
+.license-image--row { max-width: 240px; margin-top: 12px; }
+/* 認定・資格・保険のページ: 大きめに */
+.license-image--large { max-width: 560px; margin: 16px 0 8px; }
+@media print { .license-image img { box-shadow: none; } }

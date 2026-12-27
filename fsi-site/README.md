@@ -159,7 +159,8 @@ src/
 │       ├── entry-server.jsx ←   ビルド時にページを HTML にする入口（ブラウザでは使わない）
 │       ├── HeaderTools.jsx  ←   ヘッダー右端の 検索・ダークモード・EN/JP
 │       ├── ContactPage.jsx  ←   お問い合わせページ（メール・電話の案内。フォームなし）
-│       ├── config.js        ←   公開URL、検索エンジンの確認コード、機能のオン/オフ、リンク
+│       ├── config.js        ←   ★ 公開URL、検索エンジンの確認コード、機能のオン/オフ（FEATURES）
+│       ├── nav.js           ←   ★ ヘッダー・フッター・サイトマップのリンク（feature で機能のオン/オフに連動）
 │       ├── dataSource.js    ←   ニュース・コラム → Markdown
 │       ├── newsLoader.js    ←   Markdown の読み込み（一覧用の情報は最初に、本文は開いたときに）
 │       ├── useLitePageEffects.js ← ページ切り替え時の処理（<html lang>、フェードイン）
@@ -405,6 +406,7 @@ bash infra/scripts/destroy-lite-cdn.sh         # 削除（GonHpLiteStack だけ�
 ### ニュースの追加・削除、文言の変更
 
 ニュースの追加・削除や、企業情報などの文言の変更方法は [docs/EDITING_LITE.md](docs/EDITING_LITE.md) にまとめています。
+料金シミュレーターの金額・対応エリア・診断の内容の変更、採用情報の募集職種・社員インタビューの足し方・消し方、機能を消す・戻す手順は [docs/CUSTOMIZE_LITE.md](docs/CUSTOMIZE_LITE.md) にまとめています。
 
 ### 公開できない場合
 

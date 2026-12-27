@@ -20,9 +20,12 @@ export default function WorkStylePage() {
   const jobs = all.recruit.jobs.items;
   const keys = jobs.map((j) => j.slug);
   const find = (slug) => jobs.find((j) => j.slug === slug);
+  // 文言の {count} を、質問の数に置き換える
+  const withCount = (text) => text.replaceAll("{count}", String(t.questions.length));
 
   const renderResult = ({ ranking, totals, restart }) => {
     const top = find(ranking[0]);
+    if (!top) return null; // 募集職種が1つもないとき
     const second = totals[ranking[1]] > 0 ? find(ranking[1]) : null;
     return (
       <div className="quiz-result">
@@ -59,14 +62,14 @@ export default function WorkStylePage() {
     <div className="corp tools-page">
       <PageHead
         title={t.title}
-        description={t.description}
+        description={withCount(t.description)}
         jsonLd={breadcrumbJsonLd([
           { name: all.common.breadcrumbTop, path: localizePath("/", lang) },
           { name: all.recruit.title, path: localizePath("/recruit", lang) },
           { name: t.title, path: localizePath("/recruit/diagnosis", lang) },
         ])}
       />
-      <PageHero eyebrow={t.eyebrow} title={t.title} lead={t.lead} />
+      <PageHero eyebrow={t.eyebrow} title={t.title} lead={withCount(t.lead)} />
       <Breadcrumb items={[{ name: all.recruit.title, to: "/recruit" }, { name: t.title }]} />
       <section className="corp-section">
         <div className="corp-container svc-narrow">

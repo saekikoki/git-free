@@ -67,8 +67,8 @@ export default {
   diagnosis: {
     eyebrow: "DIAGNOSIS",
     title: "Security Plan Finder",
-    description: `Answer four questions to find the right ${P.siteName} security service for your facility, construction site, event or parking lot.`,
-    lead: "Answer four questions and we will suggest the security service that fits your site.",
+    description: `Answer {count} questions to find the right ${P.siteName} security service for your facility, construction site, event or parking lot.`,
+    lead: "Answer {count} questions and we will suggest the security service that fits your site.",
     progress: (n, total) => `Question ${n} / ${total}`,
     back: "← Previous question",
     restart: "Start over",

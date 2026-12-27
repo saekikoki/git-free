@@ -8,6 +8,7 @@
  *   end      … 最後に表示する日（YYYY-MM-DD。この日の終わりまで表示）
  *   level    … "info"（通常）か "important"（重要。目立つ色になる）
  *   ja / en  … 文言。link（任意）はサイト内のパス（/news/... など）か https:// から始まる URL
+ *   feature  … （任意）config.js の FEATURES の名前。その機能がオフのときは表示しない
  * 期間が重なっている場合は、上に書いたものを1つだけ表示する。
  *
  * ★ 表示の開始はビルドした日で決まる。開始日の当日に表示を始めたい場合は、その日にビルド・公開し直す
@@ -18,6 +19,7 @@
 export const ANNOUNCEMENTS = [
   {
     id: "sample-tools-release",
+    feature: "estimate", // 料金シミュレーター（FEATURES.estimate）をオフにしたら、このお知らせも出さない
     start: "2025-07-01",
     end: "2026-12-31",
     level: "info",
@@ -27,6 +29,6 @@ export const ANNOUNCEMENTS = [
 ];
 
 /** 指定した日（YYYY-MM-DD）に表示するお知らせ */
-export function activeAnnouncements(today) {
-  return ANNOUNCEMENTS.filter((a) => a.start <= today && today <= a.end);
+export function activeAnnouncements(today, features = {}) {
+  return ANNOUNCEMENTS.filter((a) => a.start <= today && today <= a.end && (!a.feature || features[a.feature]));
 }

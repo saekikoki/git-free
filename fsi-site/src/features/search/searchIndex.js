@@ -16,7 +16,7 @@ import { localizeNews, newsPath } from "../news/newsUtils";
 
 // 索引に入れない項目（アイコンや色の指定など、文章ではないもの）
 const SKIP_KEYS = new Set([
-  "icon", "color", "initial", "mapQuery", "id", "step", "slug", "relatedCases", "service", "employmentType", "salary", "datePosted",
+  "icon", "color", "initial", "mapQuery", "id", "step", "slug", "relatedCases", "service", "employmentType", "dailyPay", "datePosted",
   "time", "pref", "partial", "services", "cases", "terms", "scores", "to", "moreLink",
 ]);
 
@@ -59,13 +59,9 @@ export function getSearchIndex(lang) {
     { key: "terms", path: "/terms", value: c.legal.terms },
     // 廉価版で追加したページ（config.js の FEATURES がオンのものだけ）
     ...(FEATURES.credentials ? [{ key: "credentials", path: "/company/credentials", value: c.credentials }] : []),
-    ...(FEATURES.tools
-      ? [
-          { key: "estimate", path: "/estimate", value: c.tools.estimate },
-          { key: "diagnosis", path: "/diagnosis", value: c.tools.diagnosis },
-          { key: "downloads", path: "/downloads", value: c.tools.downloads },
-        ]
-      : []),
+    ...(FEATURES.estimate ? [{ key: "estimate", path: "/estimate", value: c.tools.estimate }] : []),
+    ...(FEATURES.diagnosis ? [{ key: "diagnosis", path: "/diagnosis", value: c.tools.diagnosis }] : []),
+    ...(FEATURES.downloads ? [{ key: "downloads", path: "/downloads", value: c.tools.downloads }] : []),
     ...(FEATURES.areas ? [{ key: "areas", path: "/areas", value: { ...c.areas, items: [] } }] : []),
     ...(FEATURES.glossary ? [{ key: "glossary", path: "/glossary", value: { ...c.glossary, items: [] } }] : []),
     ...(FEATURES.careerTools
@@ -88,7 +84,7 @@ export function getSearchIndex(lang) {
   const services = c.services.items.map((s) => ({
     type: "service", title: s.title, url: localizePath(`/services/${s.slug}`, lang), text: text(s),
   }));
-  const cases = c.cases.items.map((cs) => ({
+  const cases = (FEATURES.cases ? c.cases.items : []).map((cs) => ({
     type: "case", title: cs.title, url: localizePath(`/cases/${cs.slug}`, lang), text: text(cs),
   }));
   const jobs = c.recruit.jobs.items.map((j) => ({

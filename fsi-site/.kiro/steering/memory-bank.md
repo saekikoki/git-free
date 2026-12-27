@@ -132,7 +132,10 @@ npm run build:aws # AWS向けビルド
 サンプル会社は警備会社「FSI-STYLE SECURITY」（6事業: 施設・巡回・保安・交通誘導・雑踏・駐車場警備）。
 
 廉価版の便利機能（2026-07、FEATURES で個別にオン/オフ）:
-- tools: /estimate（単価は `src/content/pricing.js`、計算 `features/tools/estimate.js`、`?service=` で初期選択）, /diagnosis（`features/tools/Quiz.jsx` 共通）, /downloads（`editions/lite/downloads/*.pdf` を glob）, /brochure（印刷用）
+- estimate: /estimate（単価は `src/content/pricing.js`、計算 `features/tools/estimate.js`、`?service=` で初期選択）, diagnosis: /diagnosis（`features/tools/Quiz.jsx` 共通、文言の `{count}` に質問数）, downloads: /downloads（`editions/lite/downloads/*.pdf` を glob）・/brochure（印刷用）
+- cases フラグで導入事例を一括オフ（full の config も `FEATURES = { cases: true }`）。リンクは `editions/lite/nav.js` に `feature` 付きで書き、config.js が FEATURES で絞って export。トップのツールカード・お知らせも `feature` キーで連動
+- 変更手順書: `docs/CUSTOMIZE_LITE.md`（文言の探し方・料金・エリア（大阪の例）・診断・機能の消し方・コメントアウト・採用の職種/インタビュー）
+- 募集職種・社員インタビューは `src/content/{ja,en}/recruit/jobs.js`・`interviews.js` に分離（recruit.js が import）。`hidden: true` で非表示（`content/listUtils.js` の visible）、絞り込みボタンは category/types から自動生成、インタビューは `image` で顔写真。slug の ja/en 一致・職種の必須項目は `entry-server.jsx` の `getContentErrors()` が build:lite 中に検査して止める
 - careerTools: /recruit/salary, /recruit/apply（`?job=`、宛先 profile.recruitEmail）, /recruit/diagnosis, /recruit/qualifications。職種に dayFlow
 - areas（/areas, /areas/:slug、タイル地図 `features/areas/japanTiles.js`）, glossary（/glossary/:slug、DefinedTerm）, credentials（/company/credentials）
 - controlCenter（トップ、時刻ベースの見本の数値）, mobileCta, announcements（`editions/lite/announcements.js`、`today.js` の useToday で SSR はビルド日）, viewTransitions（LocalizedLink → `components/layout/viewTransition.js`）, pwa（prerender が manifest.webmanifest・sw.js を生成、/offline）

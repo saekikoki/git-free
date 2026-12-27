@@ -20,7 +20,7 @@ export default function MobileCtaBar() {
         <span aria-hidden="true">📞</span>
         <span className="mobile-cta-label">{t.call}<small>{t.callNote}</small></span>
       </a>
-      {FEATURES.tools && (
+      {FEATURES.estimate && (
         <Link to="/estimate" className="mobile-cta-btn">
           <span aria-hidden="true">🧮</span>
           <span className="mobile-cta-label">{t.estimate}</span>

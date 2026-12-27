@@ -38,7 +38,7 @@ if (!entryFile) fail(".ssr-lite/entry-server.js がありません。先に SSR 
 
 const server = await import(pathToFileURL(entryFile).href);
 const {
-  render, preloadAll, getPrerenderRoutes, getFeedData, getWebManifest,
+  render, preloadAll, getPrerenderRoutes, getFeedData, getWebManifest, getContentErrors,
   SITE_URL, LANGS, NOINDEX_ALL, FEATURES, CSP_EXTRA, newsErrors,
 } = server;
 
@@ -52,6 +52,12 @@ if (!template.includes('<div id="root"></div>')) fail('index.html に <div id="r
 
 // 全ページのプログラムと記事の本文を読み込んでから HTML を作る
 await preloadAll();
+
+// ---- 文言ファイルの書き間違いチェック（slug が日本語と英語でそろっているか、職種の必須項目など）----
+const contentErrors = getContentErrors();
+if (contentErrors.length) {
+  fail("文言ファイル（src/content）に間違いがあります。\n  - " + contentErrors.join("\n  - "));
+}
 
 // ---- ページごとの先読み（modulepreload）----
 // Vite が出力する manifest.json で、ソースファイル → 出力された JS ファイルを調べる

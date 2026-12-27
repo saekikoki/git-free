@@ -11,7 +11,9 @@
 - [ ] `src/content/ja/home.js`・`en/home.js` … トップの見出し・実績の数字・トップページのタイトル
 - [ ] `src/content/ja/services.js`・`en/services.js` … 事業内容（実際のサービスに合わせる）
 - [ ] `src/content/ja/cases.js`・`en/cases.js` … 導入事例（掲載の許可を取ったものだけ）
-- [ ] `src/content/ja/recruit.js`・`en/recruit.js` … 募集職種・給与・社員インタビュー・福利厚生
+- [ ] `src/content/ja/recruit/jobs.js`・`en/recruit/jobs.js` … **募集職種**・日給（年収は書かない）・勤務条件。全職種共通の勤務条件は `recruit.js` の `jobs.commonConditions`（手順は [CUSTOMIZE_LITE.md の11章](CUSTOMIZE_LITE.md#11-採用情報の募集職種社員インタビューを変える)）
+- [ ] `src/content/ja/recruit/interviews.js`・`en/recruit/interviews.js` … **社員インタビュー**（本人の許可を取る）
+- [ ] `src/content/ja/recruit.js`・`en/recruit.js` … 採用情報の見出し・数字・福利厚生・選考フロー
 - [ ] `src/content/ja/legal.js`・`en/legal.js` … 個人情報保護方針・利用規約（法務の確認を受ける）
 - [ ] `src/editions/lite/news/`・`columns/` … サンプルの記事を消して、実際の記事に置き換える
 - [ ] `public/ogp.png` … SNS 共有カードの画像（1200×630 の PNG）を自社のロゴ入りのものに差し替える
@@ -20,6 +22,8 @@
       実際の料金表に合わせたら、`src/content/ja/tools.js`・`en/tools.js` の `estimate.notes` と
       `careers.js` の `salary.notes` から「架空のサンプル」の行を消す
 - [ ] `src/content/company-profile.js` の `recruitEmail` … 応募メールの宛先
+- [ ] 警備業の認定証の画像 … `public/images/` に置き、`company-profile.js` の `securityLicenseImage.src`（と `width`・`height`）を書く。
+      会社概要の「警備業の認定」の行と、認定・資格・保険のページに出る（`src` が空のあいだは出ない）
 - [ ] `src/content/ja/credentials.js`・`en/credentials.js` … 営業所・有資格者の人数・保険・認証・所属団体
       （持っていない認証・加入していない保険は行ごと消す）
 - [ ] `src/content/ja/areas.js`・`en/areas.js` … 対応エリア・営業所・地域ごとの特徴と実績

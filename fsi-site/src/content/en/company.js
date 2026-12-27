@@ -46,7 +46,7 @@ export default {
       { label: "Founded", value: formatFoundingDate(P, "en") },
       { label: "Capital", value: P.capital.en },
       { label: "Employees", value: P.employees.en },
-      { label: "Security license", value: P.securityLicense.en },
+      { label: "Security license", value: P.securityLicense.en, licenseImage: true },
       { label: "Business", value: "Security services (facility, patrol, safety, traffic control, crowd control and parking lot security)" },
       { label: "Affiliations", value: "Member of the Security Industry Association (sample)" },
       { label: "Banks", value: "XX Bank, YY Bank (sample)" },

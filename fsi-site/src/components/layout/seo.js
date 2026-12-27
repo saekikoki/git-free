@@ -107,8 +107,8 @@ export function serviceJsonLd({ name, description, path, serviceType, areaServed
     serviceType,
     url: absoluteUrl(canonicalPath(path)),
     provider: { "@id": ORG_ID(), "@type": "Organization", name: profile.siteName },
-    // 対応する地域（指定がなければ日本全体）。例: { "@type": "AdministrativeArea", name: "東京都" }
-    areaServed: areaServed || { "@type": "Country", name: "Japan" },
+    // 対応する地域。指定がなければ company-profile.js の areaServed（堺市・大阪府など）、それもなければ日本全体
+    areaServed: areaServed || profile.areaServed || { "@type": "Country", name: "Japan" },
   };
 }
 
@@ -175,7 +175,8 @@ export function articleJsonLd({ type = "Article", headline, description, path, d
  * 求人の構造化データ（Google の求人検索に載せるための情報）。
  * Google の決まりで、1つの求人の詳細ページにだけ入れる（一覧ページには入れない）。
  */
-export function jobPostingJsonLd({ job, descriptionHtml, lang }) {
+// locationRegion … 勤務地を住所でなく都道府県だけで伝えるとき（現場によって変わるため）。空なら会社の住所を使う
+export function jobPostingJsonLd({ job, descriptionHtml, lang, locationRegion = "" }) {
   if (!SITE_URL) return null;
   return {
     "@context": "https://schema.org",
@@ -192,13 +193,19 @@ export function jobPostingJsonLd({ job, descriptionHtml, lang }) {
       sameAs: absoluteUrl("/"),
       logo: absoluteUrl("/favicon.svg"),
     },
-    jobLocation: { "@type": "Place", address: postalAddress(lang) },
-    ...(job.salary
+    jobLocation: {
+      "@type": "Place",
+      address: locationRegion
+        ? { "@type": "PostalAddress", addressRegion: locationRegion, addressCountry: "JP" }
+        : postalAddress(lang),
+    },
+    // 給与は日給制なので、日給（unitText: "DAY"）で伝える。年収は使わない
+    ...(job.dailyPay
       ? {
           baseSalary: {
             "@type": "MonetaryAmount",
             currency: "JPY",
-            value: { "@type": "QuantitativeValue", minValue: job.salary.min, maxValue: job.salary.max, unitText: "YEAR" },
+            value: { "@type": "QuantitativeValue", minValue: job.dailyPay.min, maxValue: job.dailyPay.max, unitText: "DAY" },
           },
         }
       : {}),

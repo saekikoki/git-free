@@ -21,6 +21,7 @@ import { breadcrumbJsonLd, organizationJsonLd } from "../../components/layout/se
 import { localizePath, useLang } from "../../i18n/lang";
 import { useContent } from "../../content";
 import AccessMap from "./AccessMap";
+import LicenseImage from "../../components/ui/LicenseImage";
 import { FEATURES } from "@edition/config";
 
 export default function CompanyOverview() {
@@ -114,7 +115,11 @@ export default function CompanyOverview() {
             {t.profile.rows.map((row) => (
               <div key={row.label} className="corp-profile-row">
                 <dt>{row.label}</dt>
-                <dd>{row.value}</dd>
+                <dd>
+                  {row.value}
+                  {/* 警備業の認定の行には、認定証の画像を添える（画像が未設定なら何も出ない） */}
+                  {row.licenseImage && <LicenseImage className="license-image--row" />}
+                </dd>
               </div>
             ))}
           </dl>

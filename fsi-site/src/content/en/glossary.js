@@ -138,7 +138,7 @@ export default {
       short: "A control room in a large building that monitors and operates fire safety equipment and security cameras.",
       body: [
         "A disaster prevention center is a room in a large building or commercial facility where fire alarms, sprinklers, security cameras and other equipment are monitored and operated in one place. When something goes wrong, announcements and reports to the authorities are made from here.",
-        "In Tokyo and elsewhere, local ordinances require control-room staff to complete a course. In facility security, guards often handle control-room operations.",
+        "In some municipalities, local ordinances require control-room staff to complete a course. In facility security, guards often handle control-room operations.",
       ],
       services: ["facility-security"],
       terms: ["type-1-security"],

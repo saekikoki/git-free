@@ -1,7 +1,7 @@
 /**
  * AreaDetailPage.jsx - 対応エリアの地域ごとのページ（/areas/:slug/。廉価版のみ）
  *
- * 「東京都 警備」のような地域名での検索で見つけてもらうためのページ。
+ * 「堺市 警備」のような地域名での検索で見つけてもらうためのページ。
  * 構成: 概要 / 担当の営業所・主な対応地域・緊急時の対応 / この地域の特徴 / 対応している警備 /
  *       この地域での主な実績 / よくあるご質問 / ほかの対応エリア / お問い合わせ
  * 文言は src/content/{ja,en}/areas.js（警備は services.js、実績は cases.js）。
@@ -111,7 +111,7 @@ export default function AreaDetailPage() {
         </div>
       </section>
 
-      {cases.length > 0 && (
+      {FEATURES.cases && cases.length > 0 && (
         <section className="corp-section corp-section--gray">
           <div className="corp-container">
             <div className="corp-section-head"><h2 className="corp-h2">{L.cases}</h2></div>
@@ -145,6 +145,8 @@ export default function AreaDetailPage() {
         </section>
       )}
 
+      {/* ほかの対応エリア（対応エリアが1つだけのときは出さない） */}
+      {others.length > 0 && (
       <section className="corp-section corp-section--gray">
         <div className="corp-container">
           <div className="corp-section-head"><h2 className="corp-h2">{L.others}</h2></div>
@@ -158,13 +160,14 @@ export default function AreaDetailPage() {
           </div>
         </div>
       </section>
+      )}
 
       <section className="recruit-cta">
         <div className="corp-container">
           <h2 className="recruit-cta-title">{L.ctaTitle(area.name)}</h2>
           <p className="recruit-cta-text">{L.ctaText}</p>
           <div className="recruit-cta-actions">
-            {FEATURES.tools && <Link to="/estimate" className="hero-v2-btn hero-v2-btn-primary">{L.ctaEstimate}</Link>}
+            {FEATURES.estimate && <Link to="/estimate" className="hero-v2-btn hero-v2-btn-primary">{L.ctaEstimate}</Link>}
             <Link to="/contact" className="hero-v2-btn hero-v2-btn-ghost">{L.ctaContact}</Link>
           </div>
         </div>

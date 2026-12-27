@@ -11,6 +11,7 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "../../i18n/LocalizedLink";
 import { useContent } from "../../content";
 import CountUp from "../../components/ui/CountUp";
+import { FEATURES } from "@edition/config";
 
 export default function Achievements() {
   const all = useContent();
@@ -21,7 +22,7 @@ export default function Achievements() {
   const [isAutoPlay, setIsAutoPlay] = useState(true);
 
   const next = useCallback(() => {
-    setCurrent((prev) => (prev + 1) % items.length);
+    setCurrent((prev) => (prev + 1) % Math.max(items.length, 1));
   }, [items.length]);
 
   const prev = useCallback(() => {
@@ -29,7 +30,7 @@ export default function Achievements() {
   }, [items.length]);
 
   useEffect(() => {
-    if (!isAutoPlay) return;
+    if (!isAutoPlay || !FEATURES.cases) return;
     // 「視差効果を減らす」設定の端末では自動送りしない
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(next, 5000);
@@ -55,7 +56,9 @@ export default function Achievements() {
         ))}
       </div>
 
-      {/* 導入事例カルーセル */}
+      {/* 導入事例カルーセル（config.js の FEATURES.cases がオフなら出さない。上の数字だけ残る） */}
+      {FEATURES.cases && items.length > 0 && (
+      <>
       <div
         className="showcase"
         onMouseEnter={() => setIsAutoPlay(false)}
@@ -115,6 +118,8 @@ export default function Achievements() {
       <div className="news-more">
         <Link to="/cases" className="news-more-btn">{cases.allCases}</Link>
       </div>
+      </>
+      )}
     </section>
   );
 }

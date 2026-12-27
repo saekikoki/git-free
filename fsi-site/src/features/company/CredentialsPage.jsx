@@ -14,6 +14,7 @@ import { localizePath, useLang } from "../../i18n/lang";
 import { useContent } from "../../content";
 import profile from "../../content/company-profile";
 import { FEATURES } from "@edition/config";
+import LicenseImage from "../../components/ui/LicenseImage";
 
 export default function CredentialsPage() {
   const lang = useLang();
@@ -47,6 +48,8 @@ export default function CredentialsPage() {
               <p className="cred-license-text">{t.licenseText}</p>
             </div>
           </div>
+          {/* 認定証の画像（company-profile.js の securityLicenseImage。未設定なら何も出ない） */}
+          <LicenseImage className="license-image--large" />
 
           <h2 className="case-h2">{t.officesTitle}</h2>
           <dl className="corp-profile">

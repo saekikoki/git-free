@@ -60,7 +60,10 @@ export default {
     sites: ["Mall A", "Office B", "Warehouse C", "Worksite D", "Parking E", "Hospital F", "Factory G", "Venue H"],
     note: "* For illustration only. Figures and reports do not reflect actual operations.",
     more: "About our control center",
-    moreLink: "/news/2025-07-01-control-center",
+    // リンク先の記事を news-archive に移したため、リンクを外している（"" だとリンクは表示されない）。
+    // 戻すときは、記事を news/ に戻してから下の行を有効にする。
+    // moreLink: "/news/2025-07-01-control-center",
+    moreLink: "",
   },
 
   tools: {
@@ -68,10 +71,10 @@ export default {
     title: "Helpful Tools",
     sub: "Check estimated costs and the right service for your site before you ask",
     items: [
-      { to: "/estimate", icon: "🧮", title: "Cost Estimator", text: "Estimate costs from guards, shifts and days" },
-      { to: "/diagnosis", icon: "🧭", title: "Security Plan Finder", text: "Four questions to find the right service" },
-      { to: "/areas", icon: "🗾", title: "Service Areas", text: "Check the areas we cover on the map" },
-      { to: "/downloads", icon: "📄", title: "Downloads", text: "Print or save our brochure as a PDF" },
+      { to: "/estimate", feature: "estimate", icon: "🧮", title: "Cost Estimator", text: "Estimate costs from guards, shifts and days" },
+      { to: "/diagnosis", feature: "diagnosis", icon: "🧭", title: "Security Plan Finder", text: "Four questions to find the right service" },
+      { to: "/areas", feature: "areas", icon: "🗾", title: "Service Areas", text: "Check the areas we cover on the map" },
+      { to: "/downloads", feature: "downloads", icon: "📄", title: "Downloads", text: "Print or save our brochure as a PDF" },
     ],
   },
 };

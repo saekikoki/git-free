@@ -41,6 +41,114 @@ export function render(url) {
   );
 }
 
+/**
+ * 文言ファイルの書き間違いを調べる（ビルドの途中で prerender.mjs が呼ぶ。1つでもあればビルドを止める）
+ *   - 一覧の項目（事業内容・導入事例・募集職種・対応エリア・用語集）の slug の形・重複
+ *   - 日本語と英語で slug がそろっているか
+ *   - 募集職種の必須項目、社員インタビューの人数
+ */
+export function getContentErrors() {
+  const errors = [];
+  const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+  const lists = {
+    "事業内容（src/content/*/services.js）": (c) => c.services.items,
+    "導入事例（src/content/*/cases.js）": (c) => c.cases.items,
+    "募集職種（src/content/*/recruit/jobs.js）": (c) => c.recruit.jobs.items,
+    "対応エリア（src/content/*/areas.js）": (c) => c.areas.items,
+    "用語集（src/content/*/glossary.js）": (c) => c.glossary.items,
+  };
+
+  for (const [label, pick] of Object.entries(lists)) {
+    const bySlug = {};
+    for (const lang of LANGS) {
+      const slugs = pick(getContent(lang)).map((item) => item.slug);
+      bySlug[lang] = slugs;
+      const seen = new Set();
+      for (const slug of slugs) {
+        if (!SLUG_RE.test(String(slug))) errors.push(`${label} [${lang}]: slug「${slug}」は、半角英小文字・数字・ハイフンだけで書いてください`);
+        if (seen.has(slug)) errors.push(`${label} [${lang}]: slug「${slug}」が重複しています`);
+        seen.add(slug);
+      }
+    }
+    for (const lang of LANGS.filter((l) => l !== "ja")) {
+      const missing = bySlug.ja.filter((s) => !bySlug[lang].includes(s));
+      const extra = bySlug[lang].filter((s) => !bySlug.ja.includes(s));
+      if (missing.length) errors.push(`${label}: 日本語にあって ${lang} にない slug → ${missing.join(", ")}`);
+      if (extra.length) errors.push(`${label}: ${lang} にあって日本語にない slug → ${extra.join(", ")}`);
+    }
+  }
+
+  // 募集職種の必須項目
+  const JOB_REQUIRED = ["slug", "category", "title", "desc", "employmentType", "datePosted", "responsibilities", "requirements"];
+  const EMPLOYMENT = ["FULL_TIME", "PART_TIME", "CONTRACTOR", "INTERN"];
+  for (const lang of LANGS) {
+    for (const job of getContent(lang).recruit.jobs.items) {
+      const where = `募集職種「${job.slug || job.title || "?"}」[${lang}]`;
+      for (const key of JOB_REQUIRED) {
+        const v = job[key];
+        if (v == null || v === "" || (Array.isArray(v) && v.length === 0)) errors.push(`${where}: ${key} がありません`);
+      }
+      if (!Array.isArray(job.types) || job.types.length === 0) errors.push(`${where}: types（採用区分）がありません`);
+      if (job.employmentType && !EMPLOYMENT.includes(job.employmentType)) {
+        errors.push(`${where}: employmentType は ${EMPLOYMENT.join(" / ")} のどれかにしてください（今: ${job.employmentType}）`);
+      }
+      // このサイトは日給制。年収（salary）は使わず、日給（dailyPay）で書く
+      if ("salary" in job) errors.push(`${where}: salary（年収）は使えません。このサイトは日給制なので、dailyPay: { min: 10000, max: 14000 } のように日給で書いてください`);
+      if (job.dailyPay && !(Number.isFinite(job.dailyPay.min) && Number.isFinite(job.dailyPay.max) && job.dailyPay.min <= job.dailyPay.max)) {
+        errors.push(`${where}: dailyPay は { min: 数字, max: 数字 } で、min が max 以下になるように書いてください（金額は "" で囲まず、カンマも付けない）`);
+      }
+      if (job.conditions && !(Array.isArray(job.conditions) && job.conditions.every((c) => c && c.label && c.value))) {
+        errors.push(`${where}: conditions は { label: "項目名", value: "内容" } を並べて書いてください（label と value は両方必要）`);
+      }
+      for (const key of ["datePosted", "validThrough"]) {
+        if (job[key] && !/^\d{4}-\d{2}-\d{2}$/.test(job[key])) errors.push(`${where}: ${key} は 2025-07-01 の形式で書いてください（今: ${job[key]}）`);
+      }
+      for (const f of job.dayFlow || []) {
+        if (!/^\d{1,2}:\d{2}$/.test(f.time || "")) errors.push(`${where}: dayFlow の time は 8:30 の形式で書いてください（今: ${f.time}）`);
+      }
+    }
+  }
+
+  // 全職種共通の勤務条件の行（日本語と英語で同じ件数にする）
+  const common = LANGS.map((l) => getContent(l).recruit.jobs.commonConditions || []);
+  if (new Set(common.map((c) => c.length)).size > 1) {
+    errors.push(`共通の勤務条件（src/content/*/recruit.js の jobs.commonConditions）の行数が、言語で違います（${LANGS.map((l, i) => `${l}: ${common[i].length}行`).join("、")}）`);
+  }
+  for (const [i, lang] of LANGS.entries()) {
+    for (const c of common[i]) {
+      if (!c || !c.label || !c.value) errors.push(`共通の勤務条件 [${lang}]: { label: "項目名", value: "内容" } の形で、両方を書いてください`);
+    }
+  }
+
+  // ★ サイト全体の規則: このサイトは日給制。年収・月給・年俸は、どの文言にも書かない
+  const FORBIDDEN_PAY = /年収|年俸|月給|annual (salary|income|pay)|yearly (salary|income|pay)|monthly salary/i;
+  const scan = (value, where) => {
+    if (typeof value === "string") {
+      const m = value.match(FORBIDDEN_PAY);
+      if (m) errors.push(`${where}: 「${m[0]}」は書けません（このサイトは日給制です。給与は日給で書いてください）→ ${value.slice(0, 40)}`);
+    } else if (Array.isArray(value)) {
+      value.forEach((v, i) => scan(v, `${where}[${i}]`));
+    } else if (value && typeof value === "object") {
+      for (const [k, v] of Object.entries(value)) scan(v, `${where}.${k}`);
+    }
+  };
+  for (const lang of LANGS) scan(getContent(lang), `文言 [${lang}]`);
+
+  // 社員インタビューの人数（日本語と英語で同じにする）
+  const counts = LANGS.map((l) => getContent(l).recruit.interviews.items.length);
+  if (new Set(counts).size > 1) {
+    errors.push(`社員インタビューの人数が言語で違います（${LANGS.map((l, i) => `${l}: ${counts[i]}人`).join("、")}）。src/content/*/recruit/interviews.js を見直してください`);
+  }
+  for (const lang of LANGS) {
+    for (const p of getContent(lang).recruit.interviews.items) {
+      for (const key of ["name", "role", "quote", "body"]) {
+        if (!p[key]) errors.push(`社員インタビュー「${p.name || "?"}」[${lang}]: ${key} がありません`);
+      }
+    }
+  }
+  return errors;
+}
+
 /** :slug を持つページの slug の一覧（事業内容・導入事例・募集職種） */
 function itemSlugs(name, lang) {
   const c = getContent(lang);

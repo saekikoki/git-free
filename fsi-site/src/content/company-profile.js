@@ -27,10 +27,29 @@ export default {
   },
 
   // 警備業の認定（警備業法に基づき、都道府県の公安委員会が認定する）。実際の認定番号に書き換える
-  securityLicense: {
-    ja: "東京都公安委員会 認定 第00000000号（サンプル）",
-    en: "Certified by the Tokyo Metropolitan Public Safety Commission, No. 00000000 (sample)",
+  // 警備業の認定証の画像（会社概要の「警備業の認定」の行と、認定・資格・保険のページに出す）
+  //   1. 画像を public/images/ に置く（例: public/images/security-license.jpg。横 800px 程度・300KB 以下が目安）
+  //   2. 下の src に、そのパスを書く（例: "/images/security-license.jpg"）
+  //   3. width / height は画像の実際の大きさ（px）に合わせる（読み込み時に文章がずれないようにするため）
+  //   src が空（""）のあいだは、画像は表示されない（ファイルを用意するまで空のままでよい）
+  //   ※ 個人名・印影など、載せたくない部分は画像を加工して隠してから載せる
+  securityLicenseImage: {
+    src: "/images/security-license.png",
+    width: 750,
+    height: 500,
+    alt: { ja: "警備業の認定証", en: "Security business certificate" },
   },
+  securityLicense: {
+    ja: "大阪府公安委員会 認定 第00000000号（サンプル）",
+    en: "Certified by the Osaka Prefectural Public Safety Commission, No. 00000000 (sample)",
+  },
+
+  // 対応エリア（検索エンジン向けの構造化データで、サービスを提供している地域として伝える）
+  //   画面に出す文（「大阪府堺市とその周辺」など）は、faq.js・recruit.js・areas.js にそれぞれ書いてある
+  areaServed: [
+    { "@type": "City", name: "堺市" },
+    { "@type": "AdministrativeArea", name: "大阪府" },
+  ],
 
   // 設立日（YYYY-MM-DD）。会社概要の表示と構造化データに使う
   foundingDate: "1995-04-01",
@@ -39,18 +58,18 @@ export default {
 
   // 所在地。street / locality / region / postalCode は検索エンジン向けの住所の部品
   address: {
-    postalCode: "100-0000",
-    region: { ja: "東京都", en: "Tokyo" },
-    locality: { ja: "千代田区", en: "Chiyoda-ku" },
-    street: { ja: "サンプル町1-2-3 サンプルビル10階", en: "10F Sample Bldg., 1-2-3 Sample-cho" },
+    postalCode: "590-0000",
+    region: { ja: "大阪府", en: "Osaka" },
+    locality: { ja: "堺市堺区", en: "Sakai-ku, Sakai" },
+    street: { ja: "サンプル町1-2-3 サンプルビル5階", en: "5F Sample Bldg., 1-2-3 Sample-cho" },
     country: "JP",
   },
   // 地図で表示する場所（Google マップで検索する文字列。住所や建物名を入れる）
-  mapQuery: "東京駅",
+  mapQuery: "堺市役所",
   // 最寄り駅からの道順
   routes: {
-    ja: ["JR「東京駅」丸の内北口より徒歩5分（サンプル）", "東京メトロ「大手町駅」より徒歩3分（サンプル）"],
-    en: ["5 min walk from Marunouchi North Exit, JR Tokyo Station (sample)", "3 min walk from Otemachi Station, Tokyo Metro (sample)"],
+    ja: ["南海高野線「堺東駅」より徒歩5分（サンプル）", "南海本線「堺駅」より車で10分（サンプル）"],
+    en: ["5 min walk from Sakaihigashi Station, Nankai Koya Line (sample)", "10 min by car from Sakai Station, Nankai Main Line (sample)"],
   },
 
   // 連絡先（お問い合わせページ・個人情報保護方針・構造化データ）
@@ -58,9 +77,9 @@ export default {
   // 採用の応募メールの宛先（応募メールの作成ページ /recruit/apply/ で使う）
   recruitEmail: "recruit@example.com",
   privacyEmail: "privacy@example.com",
-  phone: "03-0000-0000",
+  phone: "072-000-0000",
   // 海外向けの電話番号表記（英語ページで使う）
-  phoneIntl: "+81-3-0000-0000",
+  phoneIntl: "+81-72-000-0000",
   businessHours: {
     ja: "受付時間: 平日 9:00〜17:30（土日祝日を除く）／緊急時は24時間対応",
     en: "Hours: Weekdays 9:00-17:30 JST (except weekends and Japanese holidays). 24-hour emergency response.",
@@ -77,7 +96,7 @@ export default {
 
 // ---- ここから下は、上の情報を組み立てる関数（通常は編集不要） ----
 
-/** 表示用の住所（例: 〒100-0000 東京都千代田区サンプル町1-2-3 …） */
+/** 表示用の住所（例: 〒590-0000 大阪府堺市堺区サンプル町1-2-3 …） */
 export function formatAddress(profile, lang) {
   const a = profile.address;
   if (lang === "en") {

@@ -25,6 +25,9 @@ import { FEATURES } from "@edition/config";
 
 /** お役立ちツールへの入口（料金シミュレーター・診断・対応エリア・資料。廉価版のみ） */
 function HomeTools({ t }) {
+  // オフにした機能のカードは出さない。カードが1枚もなければ、この欄ごと出さない
+  const items = t.items.filter((item) => !item.feature || FEATURES[item.feature]);
+  if (items.length === 0) return null;
   return (
     <section className="home-tools" aria-labelledby="home-tools-title">
       <div className="corp-container">
@@ -34,7 +37,7 @@ function HomeTools({ t }) {
           <p className="corp-section-sub">{t.sub}</p>
         </div>
         <div className="tool-cards">
-          {t.items.map((item) => (
+          {items.map((item) => (
             <Link key={item.to} to={item.to} className="tool-card">
               <span className="tool-card-icon" aria-hidden="true">{item.icon}</span>
               <span className="tool-card-title">{item.title}</span>
@@ -62,7 +65,7 @@ export default function Home() {
       {/* ページの見出し（h1）は Hero の中にある */}
       <Hero />
       <Services />
-      {FEATURES.tools && <HomeTools t={t.home.tools} />}
+      {t.home.tools && <HomeTools t={t.home.tools} />}
       <section id="news" className="home-news-wrap">
         <News />
       </section>

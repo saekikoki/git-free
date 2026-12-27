@@ -29,8 +29,18 @@ export default function JobDetailPage() {
   if (!job) return <NotFoundPage />;
 
   const path = localizePath(`/recruit/jobs/${job.slug}`, lang);
-  const location = formatAddress(all.profile, lang);
-  const salary = job.salary ? D.salaryFormat(job.salary.min, job.salary.max) : "";
+  // 勤務地: 職種の location → 採用情報の共通の勤務地（recruit.js の jobs.workLocation）→ 会社の住所、の順に使う。
+  // 現場によって変わるので、ふだんは共通の勤務地（「大阪府とその周辺」など）を出す
+  const location = job.location || t.jobs.workLocation?.text || formatAddress(all.profile, lang);
+  const locationRegion = t.jobs.workLocation?.region || "";
+  // 給与: このサイトは日給制なので、年収・月給は載せない。
+  //   payText があればその文章をそのまま、なければ dailyPay（日給の下限・上限）から作る
+  const pay = job.payText || (job.dailyPay ? D.payFormat(job.dailyPay.min, job.dailyPay.max) : "");
+  // そのほかの勤務条件の行: 全職種共通（recruit.js の jobs.commonConditions）＋ この職種だけの行（job.conditions）。
+  // 職種側に同じ項目名（label）があれば、共通の行より職種側を優先する
+  const ownConditions = job.conditions || [];
+  const commonConditions = (t.jobs.commonConditions || []).filter((c) => !ownConditions.some((o) => o.label === c.label));
+  const extraConditions = [...commonConditions, ...ownConditions];
   const others = t.jobs.items.filter((j) => j.slug !== job.slug);
 
   // 求人の説明（Google の決まりで HTML の文章として渡す）
@@ -41,14 +51,19 @@ export default function JobDetailPage() {
     `<p><strong>${esc(D.requirements)}</strong></p>${list(job.requirements)}`,
     job.preferred?.length ? `<p><strong>${esc(D.preferred)}</strong></p>${list(job.preferred)}` : "",
     job.workStyle ? `<p><strong>${esc(D.workStyle)}</strong></p><p>${esc(job.workStyle)}</p>` : "",
+    extraConditions.length
+      ? `<p><strong>${esc(D.conditions)}</strong></p>${list(extraConditions.map((c) => `${c.label}: ${c.value}`))}`
+      : "",
   ].join("");
 
+  // 「勤務条件」の表の行（上から順に並ぶ）。行の名前は t.jobs.detail の文言
   const rows = [
     { label: D.hiringType, value: job.types.join(" / ") },
     { label: D.employmentType, value: D.employmentTypes[job.employmentType] || job.employmentType },
     { label: D.location, value: location },
-    salary && { label: D.salary, value: salary },
+    pay && { label: D.salary, value: pay },
     job.workStyle && { label: D.workStyle, value: job.workStyle },
+    ...extraConditions,
     { label: D.datePosted, value: formatNewsDate(job.datePosted, lang).full },
   ].filter(Boolean);
 
@@ -58,7 +73,7 @@ export default function JobDetailPage() {
         title={`${job.title} | ${t.title}`}
         description={`${job.title}（${job.types.join(" / ")}）: ${job.desc}`.replace(/（(.*)）/, lang === "en" ? " ($1)" : "（$1）")}
         jsonLd={[
-          jobPostingJsonLd({ job, descriptionHtml, lang }),
+          jobPostingJsonLd({ job, descriptionHtml, lang, locationRegion }),
           breadcrumbJsonLd([
             { name: all.common.breadcrumbTop, path: localizePath("/", lang) },
             { name: t.title, path: localizePath("/recruit", lang) },

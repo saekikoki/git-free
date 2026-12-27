@@ -129,7 +129,7 @@ export default function ContactPage() {
             name="phone"
             value={form.phone}
             onChange={handleChange}
-            placeholder="03-0000-0000"
+            placeholder="000-0000-0000"
           />
         </label>
 

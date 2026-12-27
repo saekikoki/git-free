@@ -15,6 +15,7 @@ import { useContent } from "../../content";
 import profile from "../../content/company-profile";
 import Quiz from "./Quiz";
 import MailComposer from "./MailComposer";
+import { FEATURES } from "@edition/config";
 
 export default function DiagnosisPage() {
   const lang = useLang();
@@ -23,6 +24,8 @@ export default function DiagnosisPage() {
   const services = all.services.items;
   const keys = services.map((s) => s.slug);
   const find = (slug) => services.find((s) => s.slug === slug);
+  // 文言の {count} を、質問の数に置き換える
+  const withCount = (text) => text.replaceAll("{count}", String(t.questions.length));
 
   const renderResult = ({ ranking, totals, answers, restart }) => {
     const top = find(ranking[0]);
@@ -50,7 +53,9 @@ export default function DiagnosisPage() {
             <p className="quiz-result-text">{t.reasons[top.slug] || top.summary}</p>
             <div className="quiz-result-actions">
               <Link to={`/services/${top.slug}`} className="hero-v2-btn hero-v2-btn-primary">{t.toService}</Link>
-              <Link to={`/estimate?service=${top.slug}`} className="contact-mail-btn">{t.toEstimate}</Link>
+              {FEATURES.estimate && (
+                <Link to={`/estimate?service=${top.slug}`} className="contact-mail-btn">{t.toEstimate}</Link>
+              )}
             </div>
           </div>
         </article>
@@ -78,13 +83,13 @@ export default function DiagnosisPage() {
     <div className="corp tools-page">
       <PageHead
         title={t.title}
-        description={t.description}
+        description={withCount(t.description)}
         jsonLd={breadcrumbJsonLd([
           { name: all.common.breadcrumbTop, path: localizePath("/", lang) },
           { name: t.title, path: localizePath("/diagnosis", lang) },
         ])}
       />
-      <PageHero eyebrow={t.eyebrow} title={t.title} lead={t.lead} />
+      <PageHero eyebrow={t.eyebrow} title={t.title} lead={withCount(t.lead)} />
       <Breadcrumb items={[{ name: t.title }]} />
 
       <section className="corp-section">
